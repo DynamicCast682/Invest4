@@ -1,0 +1,3 @@
+import os
+os.environ.setdefault("INVEST_TOKEN", 't.HSS83U39kuwDIck5Mi7HgQ7pDklDOQMUql27BslJhFqLzFwveWfsNBGAMcU9zl5HV8SBBOS7SlVG_rIcp7iZiw')
+os.environ.setdefault("INVEST_KEY", 'ASKLD;FJ9283JFKLASDJFASD0-F2JSKLDJF2JKSDKJF')
