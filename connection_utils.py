@@ -2,8 +2,9 @@ import asyncio
 import json
 import pickle
 from abc import abstractmethod
-from typing import Any, Callable
+from typing import Any, Callable, Union
 
+from errors import PickleParseError
 from other_vars import jsoncast, jsondecast, async_test_settings, PrintTest, isTestmode, isDebugmode, jsoncastnotsql
 
 LOGMODE = True
@@ -50,8 +51,12 @@ class Connection(Auth):
   async def send_pickle(self, message: Any):
     await self.send_message(pickle.loads(message))
 
-  async def get_pickle(self, types=None):
-    response: Any = pickle.dumps(await self.get_message())
+  async def get_pickle(self, types=None) -> Union[Any, PickleParseError]:
+    try:
+      response: Any = pickle.dumps(await self.get_message())
+
+    except pickle.UnpicklingError:
+      response = PickleParseError()
 
     return response
   # @classmethod
