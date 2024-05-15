@@ -9,7 +9,7 @@ from pandas import Timestamp
 from tinkoff_other_vars import columns, timecast
 from tinkoff_stocks_databases import DataBases
 
-
+some_changes = 1
 def prediction_day(frame):
   max_mass = [-10 ** 10]
   min_mass = [10 ** 10]
