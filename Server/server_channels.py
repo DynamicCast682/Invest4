@@ -11,6 +11,7 @@ from Server.candles import Candles
 from Server.figi_info import Figi
 from Server.for_channel import ForChannel
 from connection_utils import Channel, Connection
+from errors import PickleParseError
 from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings, timecast, selected_one, \
   to_hash
 
@@ -114,7 +115,7 @@ class ServerUploadCandles(ForChannel):
     return await ForChannel.get(figi, machine_name, cls.goal)
 
   @async_test_settings(test_mode=True and TESTMODE)
-  async def start(self, **kwargs):
+  async def json_start(self, **kwargs):
     self.figi_info: Figi
     candle = Candles(self.figi_info)
     figi_start_time: list = await self.connection.get_json()
@@ -145,6 +146,8 @@ class ServerUploadCandles(ForChannel):
     figi_start_time: tuple = await self.connection.get_pickle(
       types=(str, datetime.datetime)
     )
+    if figi_start_time is PickleParseError:
+      return
     figi, start_time = figi_start_time
     if start_time is None:
       start_time = self.figi_info.ticker['first_1min_candle_date']
