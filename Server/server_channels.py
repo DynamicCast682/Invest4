@@ -2,6 +2,7 @@ import abc
 import asyncio
 import datetime
 from abc import abstractmethod
+from types import NoneType
 
 import numpy as np
 import pandas as pd
@@ -11,7 +12,7 @@ from Server.candles import Candles
 from Server.figi_info import Figi
 from Server.for_channel import ForChannel
 from connection_utils import Channel, Connection
-from errors import PickleParseError
+from errors import PickleParseError, OptionalType
 from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings, timecast, selected_one, \
   to_hash
 
@@ -144,7 +145,8 @@ class ServerUploadCandles(ForChannel):
     self.figi_info: Figi
     candle = Candles(self.figi_info)
     figi_start_time: tuple = await self.connection.get_pickle(
-      types=(str, datetime.datetime)
+      types=(str, OptionalType(datetime.datetime, NoneType))
+
     )
     if figi_start_time is PickleParseError:
       return
