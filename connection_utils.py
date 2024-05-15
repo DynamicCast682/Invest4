@@ -80,8 +80,9 @@ class Connection(Auth):
 
   @async_test_settings(test_mode=True and TESTMODE, **DEFTRUEKWARGS)
   async def get_pickle(self, types=TypeCheckNone, close=True, **kwargs) -> Union[Any, PickleParseError]:
+    message = await self.get_bytes()
     try:
-      response: Any = pickle.loads(await self.get_bytes())
+      response: Any = pickle.loads(message)
       if types is not TypeCheckNone:
         self.type_check(response, types)
     except pickle.UnpicklingError:
@@ -89,6 +90,8 @@ class Connection(Auth):
       response = PickleParseError
       if close:
         self.writer.close()
+      if isTestmode(kwargs):
+        assert False, f"pickle.UnpicklingError {message=}"
 
     return response
 
