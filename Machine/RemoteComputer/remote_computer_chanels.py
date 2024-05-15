@@ -87,7 +87,7 @@ class MachineUploadCandles(Connection, Channel):
     Channel.__init__(self)
 
   @async_test_settings(test_mode=True and TESTMODE)
-  async def start(self,
+  async def json_start(self,
                   figi: str,
                   upload_db: "UploadDb",
                   **kwargs):
@@ -121,4 +121,29 @@ class MachineUploadCandles(Connection, Channel):
   async def start(self, figi: str,
                   upload_db: "UploadDb",
                   **kwargs):
+    upt = upload_db.last_db_candle_time()
+    if upt is None:
+      start_time = None
+    else:
+      start_time: datetime.datetime = upt + datetime.timedelta(minutes=1)
+    self.start_p @ f'{start_time=}' @ e
+    await self.send_auth(**default_auth_dict_with_figi('upload_candles', figi))
+    self.start_p @ [figi, start_time] @ e
+    await self.send_pickle([figi, start_time])
+    while True:
+      candle: list = await self.get_pickle(
+        types=[float, float, float, float, int, datetime.datetime]
+      )
+      self.start_p @ f'{candle=}' @ e
+      upload_db.db.dump([candle])
+      if isTestmode(kwargs):
+        time_select = selected_one(upload_db.db.load(select='time'))
+        assert time_select == sorted(time_select)
+      start_time = candle[5] + datetime.timedelta(minutes=1)
+      now_dt = datetime.datetime.now()
+      rp_now_dt = minuteselect(now_dt)
+      sleep_time: float = min(60.5, max(0.0, (
+              rp_now_dt + datetime.timedelta(minutes=1) - now_dt).total_seconds())) + 2
 
+      if start_time == rp_now_dt:
+        await self.send_to_chanel(sleep_time)
