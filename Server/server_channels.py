@@ -142,12 +142,9 @@ class ServerUploadCandles(ForChannel):
   async def start(self, **kwargs):
     self.figi_info: Figi
     candle = Candles(self.figi_info)
-    figi_start_time: tuple = await self.connection.get_pickle()
-    if isTestmode(kwargs):
-      assert type(figi_start_time) is tuple, f"{figi_start_time=}"
-      assert len(figi_start_time) == 2, f"{figi_start_time=}"
-      assert type(figi_start_time[0]) is str, f"{figi_start_time=}"
-      assert type(figi_start_time[1]) is datetime.datetime, f"{figi_start_time=}"
+    figi_start_time: tuple = await self.connection.get_pickle(
+      types=(str, datetime.datetime)
+    )
     figi, start_time = figi_start_time
     if start_time is None:
       start_time = self.figi_info.ticker['first_1min_candle_date']

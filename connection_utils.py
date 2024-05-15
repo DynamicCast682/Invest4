@@ -50,11 +50,13 @@ class Connection(Auth):
 
   @classmethod
   def type_check(cls, response, types: type, *, recursion=False):
-    if type(types) is list:
-      assert ((type(response) is list) or (type(response) is tuple)), f"\n{response=}\n{types=}"
+    t = type(types)
+    if t is list or t is tuple:
+      assert type(response) is t, f"\n{response=}\n{types=}"
       assert len(response) == len(types), f"\n{response=}\n{types=}"
       for res, ty in zip(response, types):
         cls.type_check(res, ty, recursion=True)
+
     else:
       if types is Any:
         return
@@ -74,9 +76,8 @@ class Connection(Auth):
         print(f"pickle.UnpicklingError")
       response = PickleParseError
 
-
-
     return response
+
   # @classmethod
   # def pickle_type_check(cls, response, types, *, recursion=False):
   #   match types:
@@ -86,7 +87,6 @@ class Connection(Auth):
   #         cls.pickle_type_check(this_type)
   #     case dict():
   #
-
 
   async def send_json(self, message: Any):
     await self.send_message(jsoncastnotsql(message))
