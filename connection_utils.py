@@ -4,7 +4,7 @@ import pickle
 from abc import abstractmethod
 from typing import Any, Callable, Union
 
-from errors import PickleParseError
+from errors import PickleParseError, TypeCheckNone, AnyBetween
 from other_vars import jsoncast, jsondecast, async_test_settings, PrintTest, isTestmode, isDebugmode, jsoncastnotsql
 
 LOGMODE = True
@@ -48,15 +48,33 @@ class Connection(Auth):
     received_message: str = (await self.reader.readline()).decode("UTF-8").rstrip('\n')
     return received_message
 
+  @classmethod
+  def type_check(cls, response, types: type, *, recursion=False):
+    if type(types) is list:
+      assert ((type(response) is list) or (type(response) is tuple)), f"\n{response=}\n{types=}"
+      assert len(response) == len(types), f"\n{response=}\n{types=}"
+      for res, ty in zip(response, types):
+        cls.type_check(res, ty, recursion=True)
+    else:
+      if types is Any:
+        return
+      assert type(response) is types, f"\n{response=}\n{types=}"
+
   async def send_pickle(self, message: Any):
     await self.send_message(pickle.loads(message))
 
-  async def get_pickle(self, types=None) -> Union[Any, PickleParseError]:
+  @async_test_settings(test_mode=True and TESTMODE, **DEFTRUEKWARGS)
+  async def get_pickle(self, types=TypeCheckNone, **kwargs) -> Union[Any, PickleParseError]:
     try:
       response: Any = pickle.dumps(await self.get_message())
-
+      if types is not TypeCheckNone:
+        self.type_check(response, types)
     except pickle.UnpicklingError:
-      response = PickleParseError()
+      if isTestmode(kwargs):
+        print(f"pickle.UnpicklingError")
+      response = PickleParseError
+
+
 
     return response
   # @classmethod
