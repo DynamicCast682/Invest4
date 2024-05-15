@@ -4,7 +4,7 @@ import pickle
 from abc import abstractmethod
 from typing import Any, Callable, Union
 
-from errors import PickleParseError, TypeCheckNone, AnyBetween
+from errors import PickleParseError, TypeCheckNone, AnyBetween, OptionalType
 from other_vars import jsoncast, jsondecast, async_test_settings, PrintTest, isTestmode, isDebugmode, jsoncastnotsql
 
 LOGMODE = True
@@ -57,7 +57,7 @@ class Connection(Auth):
     return received_message
 
   @classmethod
-  def type_check(cls, response, types: type, *, recursion=False):
+  def type_check(cls, response, types, *, recursion=False):
     t = type(types)
     if t is list or t is tuple:
       assert type(response) is t, f"\n{response=}\n{types=}"
@@ -68,6 +68,11 @@ class Connection(Auth):
     else:
       if types is Any:
         return
+      if t is OptionalType:
+        types.any(response)
+
+        return
+
       assert type(response) is types, f"\n{response=}\n{types=}"
 
   async def send_pickle(self, message: Any):
