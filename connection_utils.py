@@ -45,7 +45,15 @@ class Connection(Auth):
     await self.writer.drain()
 
   async def get_message(self) -> str:
-    received_message: str = (await self.reader.readline()).decode("UTF-8").rstrip('\n')
+    received_message: str = (await self.reader.readline()).decode("UTF-8")[:-1]
+    return received_message
+
+  async def send_bytes(self, message: bytes):
+    self.writer.write(message + b'\n')
+    await self.writer.drain()
+
+  async def get_bytes(self) -> bytes:
+    received_message: str = (await self.reader.readline())[:-1]
     return received_message
 
   @classmethod
@@ -63,12 +71,12 @@ class Connection(Auth):
       assert type(response) is types, f"\n{response=}\n{types=}"
 
   async def send_pickle(self, message: Any):
-    await self.send_message(pickle.dumps(message))
+    await self.send_bytes(pickle.dumps(message))
 
   @async_test_settings(test_mode=True and TESTMODE, **DEFTRUEKWARGS)
   async def get_pickle(self, types=TypeCheckNone, close=True, **kwargs) -> Union[Any, PickleParseError]:
     try:
-      response: Any = pickle.loads(await self.get_message())
+      response: Any = pickle.loads(await self.get_bytes())
       if types is not TypeCheckNone:
         self.type_check(response, types)
     except pickle.UnpicklingError:
