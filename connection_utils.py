@@ -63,12 +63,12 @@ class Connection(Auth):
       assert type(response) is types, f"\n{response=}\n{types=}"
 
   async def send_pickle(self, message: Any):
-    await self.send_message(pickle.loads(message))
+    await self.send_message(pickle.dumps(message))
 
   @async_test_settings(test_mode=True and TESTMODE, **DEFTRUEKWARGS)
   async def get_pickle(self, types=TypeCheckNone, close=True, **kwargs) -> Union[Any, PickleParseError]:
     try:
-      response: Any = pickle.dumps(await self.get_message())
+      response: Any = pickle.loads(await self.get_message())
       if types is not TypeCheckNone:
         self.type_check(response, types)
     except pickle.UnpicklingError:
