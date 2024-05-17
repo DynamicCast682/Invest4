@@ -1,5 +1,5 @@
 from DataBasesStruct.databases import DataBases, DEFDBARGS
-from other_vars import DataBaseInfo, PrintTest
+from other_vars import DataBaseInfo, PrintTest, selected_one
 
 LOGMODE = True
 MESSMODE = True
@@ -35,6 +35,14 @@ machine_name varchar(100) not null
 ''')
     self.stocks_connection.commit()
 
+  def machine_name_by_figi(self, figi: str):
+    sp = selected_one(self.load(select='figi', params=f"where `figi`='{figi.upper()}'"))
+    if sp:
+      return sp[0]
+    return None
+
 if __name__ == "__main__":
   # RegisterMachineDB().create_table()
+
+  print(RegisterMachineDB().machine_name_by_figi('bbg006l8gs4h1'))
   ...

@@ -16,6 +16,7 @@ service FigiDistribution {
 message MachineFigiAndFigiCount {
   uint32 available_figi_count = 1;
   repeated string already_used_figi = 2;
+  string machine_name = 3;
 }
 message ToMachineFigiToUse {
   repeated string add_figi = 1;
@@ -42,6 +43,23 @@ message Candle {
 }
 
 
-//service CandleStatus {
-//
-//}
+service CandleStatus {
+  rpc LongShortPosition (stream Position) returns (google.protobuf.Empty) {}
+}
+
+message Position {
+  LongShort pos = 1;
+  Quotation start_price = 2;
+  Quotation end_price = 3;
+}
+
+message Quotation {
+  int64 units = 1;
+  int64 nano = 2;
+}
+
+enum LongShort {
+  LONG = 0;
+  SHORT = 1;
+}
+

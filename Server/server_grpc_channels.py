@@ -45,30 +45,44 @@ class FigiDistribution(main_pb2_grpc.FigiDistributionServicer):
   move = 0
   rm_db = RegisterMachineDB()
 
-  def issue_func(self, **kwargs) -> list:
+  def issue_func(self, figi_available, figi_used, machine_name: str) -> list:
     dont_use_figi = self.rm_db.load(select='figi')
-    if isTestmode(kwargs):
+    if TESTMODE:
       db_figi = selected_one(
-        self.rm_db.load(params=f'where `machine_name` = {self.rm_db.quo(self.machine_name)}', select='figi'))
+        self.rm_db.load(params=f'where `machine_name` = {self.rm_db.quo(machine_name)}', select='figi'))
       fs = sorted(db_figi)
-      ss = sorted(self.figi_used)
+      ss = sorted(figi_used)
       assert fs == ss, f"{fs=} {ss=}"
 
       fr = pd.DataFrame(self.rm_db.load(), columns=self.rm_db.columns)
       assert np.all(fr.groupby('machine_name').value_counts(
         subset=['figi']) == 1), f"{fr.groupby('machine_name').value_counts(subset=['figi'])}"
-    available_figi = list(set(self.figi_mass) - set(selected_one(dont_use_figi)))[:self.figi_available]
+    available_figi = list(set(self.figi_mass) - set(selected_one(dont_use_figi)))[:figi_available]
 
     return available_figi
 
-  def __init__(self):
-    ...
+  def __init__(self, figi_mass: list[str]):
+    self.figi_mass = figi_mass
+    super().__init__()
 
   async def MachineAvailableFigi(self,
                                  request: main_pb2.MachineFigiAndFigiCount,
                                  context) -> main_pb2.ToMachineFigiToUse:
     available_figi_count = request.available_figi_count
     already_used_figi = request.already_used_figi
+    machine_name = request.machine_name
+    available_figi = self.issue_func(available_figi_count, already_used_figi, machine_name)
+    self.rm_db.dump(list(zip(available_figi, [machine_name for i in range(len(available_figi))])))
+    mf = self.rm_db.load(params=f'where `machine_name` = {self.rm_db.quo(machine_name)}', select='figi')
+    db_machine_figi = set(selected_one(mf))
+    available_figi_set = set(available_figi)
+    if TESTMODE:
+      assert len(selected_one(mf)) == len(db_machine_figi), f"{len(selected_one(mf))=} {len(db_machine_figi)=}"
+      assert len(available_figi) == len(available_figi_set), f"{len(available_figi)=} {len(available_figi_set)=}"
+    return main_pb2.ToMachineFigiToUse(
+      add_figi=available_figi,
+      remove_figi=[]
+    )
 
 
 class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
@@ -78,6 +92,7 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
     try:
       figi_info: Figi = Figi(figi=request.figi)
     except FigiFindError:
+      if MESSMODE: print("FigiFindError")
       return
     candle = Candles(figi_info)
     #
@@ -100,16 +115,17 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
       )
 
 
-async def start_server():
+async def start_server(figi_mass: list,
+                       channel_obj: asyncio.Queue):
   p = PrintTest(**DEFTRUEKWARGS)
   server = grpc.aio.server()
-  fd = FigiDistribution()
+  fd = FigiDistribution(figi_mass)
   uc = UploadCandles()
   main_pb2_grpc.add_FigiDistributionServicer_to_server(fd, server)
   main_pb2_grpc.add_UploadCandlesServicer_to_server(uc, server)
   server.add_insecure_port('[::]:13564')
   p @ f"GRPC Server start" @ e
-  yield fd, uc,
+  await channel_obj.put((fd, uc,))
   await server.start()
   await server.wait_for_termination()
 

@@ -1,3 +1,4 @@
+from Server.server_grpc_channels import FigiDistribution, start_server
 from Server.tinkoff_async_client import Client
 import asyncio
 
@@ -6,7 +7,6 @@ from tinkoff.invest import SandboxPayInResponse, MoneyValue
 
 from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
 from Server.all_init import all_init
-from Server.server_side_connection_utils import start_server
 from figi_info import Figi
 from other_vars import async_test_settings, PrintTest
 from tinkoff_trading import FigiTrading
@@ -24,10 +24,12 @@ logend: PrintTest = PrintTest(log_available=LOGMODE, log_end=True)
 DEFTRUEKWARGS = {'log_available': True and LOGMODE, 'message_available': True and MESSMODE}
 DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
+
 def change_mode():
   global MESSMODE, LOGMODE
   MESSMODE = not MESSMODE
   LOGMODE = not LOGMODE
+
 
 class SandBox(Client):
   @classmethod
@@ -69,7 +71,6 @@ DEFPORT = 3306
 
 
 class Main:
-
   # name_mass = ['YNDX', 'SBER', 'VTBR', 'ROSN', 'MOEX', 'MTSS', 'TCSG', 'VKCO', 'GAZP']
   # name_mass = ['ROSN']
   name_mass = ['YNDX']
@@ -115,22 +116,24 @@ class Main:
       asyncio.create_task(tr.start())
       cls.main_machine_p << f'Start {figi=}' << True << logend
 
-
   @classmethod
   @async_test_settings()
   async def main(cls, **kwargs):
     await Client.client_init()
-    asyncio.create_task(start_server())
-    # change_mode()
-    cls.main_p << "main" << "after server init" << True << logend
     figi_mass = cls.name_mass_to_figi_mass(cls.name_mass)
+    channel_obj = asyncio.Queue()
+    asyncio.create_task(start_server(
+      figi_mass,
+      channel_obj
+    ))
+
+    fd, uc, *_ = await channel_obj.get()
+
     # figi_mass = ['a', 'b', 'c', 'd', 'e', 'eqw']
-    SuitableStocksDataBase().fill_info_table(Client.info)
+    # SuitableStocksDataBase().fill_info_table(Client.info)
     register_machine = ['test_machine']
     main_machine_mass = []
-    for machine in register_machine:
-
-      asyncio.create_task(cls.main_machine(figi_mass, machine))
+    # FigiDistribution.rm_db.machine_name_by_figi()
 
     await asyncio.Event().wait()
 
@@ -139,6 +142,7 @@ async def client_test():
   await all_init()
   print(f'{id(Client)=}')
   yndx = Figi(stocks_name="YNDX")
+  # Quotation
   exit()
   # NL0009805522
   # print(yndx.ticker)
@@ -149,6 +153,6 @@ async def client_test():
 
 
 if __name__ == "__main__":
-  # asyncio.run(Main.main())
-  if TESTMODE:
-    asyncio.run(client_test())
+  asyncio.run(Main.main())
+  # if TESTMODE:
+  #   asyncio.run(client_test())

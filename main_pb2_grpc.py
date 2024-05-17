@@ -3,6 +3,7 @@
 import grpc
 import warnings
 
+from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
 import main_pb2 as main__pb2
 
 GRPC_GENERATED_VERSION = '1.63.0'
@@ -161,6 +162,77 @@ class UploadCandles(object):
             '/UploadCandles/UploadCandlesNow',
             main__pb2.FigiAndStartTime.SerializeToString,
             main__pb2.Candle.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+
+class CandleStatusStub(object):
+    """Missing associated documentation comment in .proto file."""
+
+    def __init__(self, channel):
+        """Constructor.
+
+        Args:
+            channel: A grpc.Channel.
+        """
+        self.LongShortPosition = channel.stream_unary(
+                '/CandleStatus/LongShortPosition',
+                request_serializer=main__pb2.Position.SerializeToString,
+                response_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                _registered_method=True)
+
+
+class CandleStatusServicer(object):
+    """Missing associated documentation comment in .proto file."""
+
+    def LongShortPosition(self, request_iterator, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+
+def add_CandleStatusServicer_to_server(servicer, server):
+    rpc_method_handlers = {
+            'LongShortPosition': grpc.stream_unary_rpc_method_handler(
+                    servicer.LongShortPosition,
+                    request_deserializer=main__pb2.Position.FromString,
+                    response_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            ),
+    }
+    generic_handler = grpc.method_handlers_generic_handler(
+            'CandleStatus', rpc_method_handlers)
+    server.add_generic_rpc_handlers((generic_handler,))
+
+
+ # This class is part of an EXPERIMENTAL API.
+class CandleStatus(object):
+    """Missing associated documentation comment in .proto file."""
+
+    @staticmethod
+    def LongShortPosition(request_iterator,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.stream_unary(
+            request_iterator,
+            target,
+            '/CandleStatus/LongShortPosition',
+            main__pb2.Position.SerializeToString,
+            google_dot_protobuf_dot_empty__pb2.Empty.FromString,
             options,
             channel_credentials,
             insecure,
