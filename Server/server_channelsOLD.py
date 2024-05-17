@@ -21,7 +21,7 @@ MESSMODE = True
 DEBUGMODE = True
 TESTMODE = True
 
-e = PrintTest(MESSMODE)
+e = PrintTest(message_available=MESSMODE)
 le = PrintTest(LOGMODE)
 logend: PrintTest = PrintTest(log_available=LOGMODE, log_end=True)
 
