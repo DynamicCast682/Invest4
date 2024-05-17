@@ -1,8 +1,9 @@
+from Server.tinkoff_async_client import Client
 import pandas as pd
 from tinkoff.invest import SecurityTradingStatus
 
 from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
-from tinkoff_async_client import Client
+
 from connection_utils import Channel
 from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings
 
@@ -27,6 +28,7 @@ class MetaFigi(type):
                *,
                stocks_name: str = None,
                figi: str = None) -> "Figi":
+    print(f'{id(Client)=}')
     if figi is None and stocks_name is None:
       raise ValueError(f"{figi=} {stocks_name=}")
     if figi is None:
