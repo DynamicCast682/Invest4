@@ -28,14 +28,12 @@ class ToMachineFigiToUse(_message.Message):
     def __init__(self, figi: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class FigiAndStartTime(_message.Message):
-    __slots__ = ("figi", "null", "start_time")
+    __slots__ = ("figi", "start_time")
     FIGI_FIELD_NUMBER: _ClassVar[int]
-    NULL_FIELD_NUMBER: _ClassVar[int]
     START_TIME_FIELD_NUMBER: _ClassVar[int]
     figi: str
-    null: _struct_pb2.NullValue
     start_time: ProtoDatetime
-    def __init__(self, figi: _Optional[str] = ..., null: _Optional[_Union[_struct_pb2.NullValue, str]] = ..., start_time: _Optional[_Union[ProtoDatetime, _Mapping]] = ...) -> None: ...
+    def __init__(self, figi: _Optional[str] = ..., start_time: _Optional[_Union[ProtoDatetime, _Mapping]] = ...) -> None: ...
 
 class Candle(_message.Message):
     __slots__ = ("open", "high", "low", "close", "volume", "time")

@@ -71,12 +71,23 @@ class FigiDistribution(main_pb2_grpc.FigiDistributionServicer):
 
 class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
   async def UploadCandlesNow(self, request: main_pb2.FigiAndStartTime, context):
-    print(f'{hasattr(Client, 'info')=}')
     print(f'{id(Client)=}')
-    figi_info: Figi = Figi(figi=request.figi)
+    # figi_info: Figi = Figi(figi=request.figi)
     # request.
+    # print([request.figi])
 
-    print(f'{request.start_time.HasField('is_start_time_none')=}')
+    print(f'{request.WhichOneof('storn')=}')
+    yield main_pb2.Candle(
+      open=1,
+      high=2,
+      low=3,
+      close=4,
+      volume=5,
+      time=main_pb2.ProtoDatetime(
+        time="1333-01-02 02:02:02"
+      )
+    )
+
     # start_time: datetime.datetime = timecast(request.start_time.time, tzinfo=False)
     # candle = Candles(figi_info)
 
@@ -96,7 +107,7 @@ async def start_server():
 
 async def test_main():
   await all_init()
-  print(f'{hasattr(Client, 'info')=}')
+  print(f'{id(Client)=}')
   async for item in start_server():
     print(item)
 
