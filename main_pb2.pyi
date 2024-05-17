@@ -22,10 +22,12 @@ class MachineFigiAndFigiCount(_message.Message):
     def __init__(self, available_figi_count: _Optional[int] = ..., already_used_figi: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class ToMachineFigiToUse(_message.Message):
-    __slots__ = ("figi",)
-    FIGI_FIELD_NUMBER: _ClassVar[int]
-    figi: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, figi: _Optional[_Iterable[str]] = ...) -> None: ...
+    __slots__ = ("add_figi", "remove_figi")
+    ADD_FIGI_FIELD_NUMBER: _ClassVar[int]
+    REMOVE_FIGI_FIELD_NUMBER: _ClassVar[int]
+    add_figi: _containers.RepeatedScalarFieldContainer[str]
+    remove_figi: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, add_figi: _Optional[_Iterable[str]] = ..., remove_figi: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class FigiAndStartTime(_message.Message):
     __slots__ = ("figi", "start_time")

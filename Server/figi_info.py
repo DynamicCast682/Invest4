@@ -5,6 +5,7 @@ from tinkoff.invest import SecurityTradingStatus
 from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
 
 from connection_utils import Channel
+from errors import FigiFindError
 from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings
 
 LOGMODE = True
@@ -71,7 +72,7 @@ class Figi(Client, metaclass=MetaFigi):
     choose &= Client.info["api_trade_available_flag"] == True
     ticker_df: pd.DataFrame = Client.info[choose]
     if ticker_df.empty:
-      raise Exception(f"ticker_df.empty")
+      raise FigiFindError(f"ticker_df.empty")
     self.ticker = ticker_df.iloc[0]
 
 
@@ -80,7 +81,7 @@ class Figi(Client, metaclass=MetaFigi):
     choose &= Client.info["api_trade_available_flag"] == True
     ticker_df: pd.DataFrame = Client.info[choose]
     if ticker_df.empty:
-      raise Exception(f"ticker_df.empty")
+      raise FigiFindError(f"ticker_df.empty")
     self.ticker = ticker_df.iloc[0]
     self.figi = self.ticker["figi"]
     self.instrument_id = self.ticker["uid"]

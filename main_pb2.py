@@ -16,7 +16,7 @@ from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
 from google.protobuf import struct_pb2 as google_dot_protobuf_dot_struct__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nmain.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\"\x1d\n\rProtoDatetime\x12\x0c\n\x04time\x18\x01 \x01(\t\"R\n\x17MachineFigiAndFigiCount\x12\x1c\n\x14\x61vailable_figi_count\x18\x01 \x01(\r\x12\x19\n\x11\x61lready_used_figi\x18\x02 \x03(\t\"\"\n\x12ToMachineFigiToUse\x12\x0c\n\x04\x66igi\x18\x01 \x03(\t\"X\n\x10\x46igiAndStartTime\x12\x0c\n\x04\x66igi\x18\x01 \x01(\t\x12\'\n\nstart_time\x18\x02 \x01(\x0b\x32\x0e.ProtoDatetimeH\x00\x88\x01\x01\x42\r\n\x0b_start_time\"n\n\x06\x43\x61ndle\x12\x0c\n\x04open\x18\x01 \x01(\x02\x12\x0c\n\x04high\x18\x02 \x01(\x02\x12\x0b\n\x03low\x18\x03 \x01(\x02\x12\r\n\x05\x63lose\x18\x04 \x01(\x02\x12\x0e\n\x06volume\x18\x05 \x01(\x04\x12\x1c\n\x04time\x18\x06 \x01(\x0b\x32\x0e.ProtoDatetime2[\n\x10\x46igiDistribution\x12G\n\x14MachineAvailableFigi\x12\x18.MachineFigiAndFigiCount\x1a\x13.ToMachineFigiToUse\"\x00\x32\x43\n\rUploadCandles\x12\x32\n\x10UploadCandlesNow\x12\x11.FigiAndStartTime\x1a\x07.Candle\"\x00\x30\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nmain.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\"\x1d\n\rProtoDatetime\x12\x0c\n\x04time\x18\x01 \x01(\t\"R\n\x17MachineFigiAndFigiCount\x12\x1c\n\x14\x61vailable_figi_count\x18\x01 \x01(\r\x12\x19\n\x11\x61lready_used_figi\x18\x02 \x03(\t\";\n\x12ToMachineFigiToUse\x12\x10\n\x08\x61\x64\x64_figi\x18\x01 \x03(\t\x12\x13\n\x0bremove_figi\x18\x02 \x03(\t\"X\n\x10\x46igiAndStartTime\x12\x0c\n\x04\x66igi\x18\x01 \x01(\t\x12\'\n\nstart_time\x18\x02 \x01(\x0b\x32\x0e.ProtoDatetimeH\x00\x88\x01\x01\x42\r\n\x0b_start_time\"n\n\x06\x43\x61ndle\x12\x0c\n\x04open\x18\x01 \x01(\x02\x12\x0c\n\x04high\x18\x02 \x01(\x02\x12\x0b\n\x03low\x18\x03 \x01(\x02\x12\r\n\x05\x63lose\x18\x04 \x01(\x02\x12\x0e\n\x06volume\x18\x05 \x01(\x04\x12\x1c\n\x04time\x18\x06 \x01(\x0b\x32\x0e.ProtoDatetime2[\n\x10\x46igiDistribution\x12G\n\x14MachineAvailableFigi\x12\x18.MachineFigiAndFigiCount\x1a\x13.ToMachineFigiToUse\"\x00\x32\x43\n\rUploadCandles\x12\x32\n\x10UploadCandlesNow\x12\x11.FigiAndStartTime\x1a\x07.Candle\"\x00\x30\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -28,13 +28,13 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_MACHINEFIGIANDFIGICOUNT']._serialized_start=104
   _globals['_MACHINEFIGIANDFIGICOUNT']._serialized_end=186
   _globals['_TOMACHINEFIGITOUSE']._serialized_start=188
-  _globals['_TOMACHINEFIGITOUSE']._serialized_end=222
-  _globals['_FIGIANDSTARTTIME']._serialized_start=224
-  _globals['_FIGIANDSTARTTIME']._serialized_end=312
-  _globals['_CANDLE']._serialized_start=314
-  _globals['_CANDLE']._serialized_end=424
-  _globals['_FIGIDISTRIBUTION']._serialized_start=426
-  _globals['_FIGIDISTRIBUTION']._serialized_end=517
-  _globals['_UPLOADCANDLES']._serialized_start=519
-  _globals['_UPLOADCANDLES']._serialized_end=586
+  _globals['_TOMACHINEFIGITOUSE']._serialized_end=247
+  _globals['_FIGIANDSTARTTIME']._serialized_start=249
+  _globals['_FIGIANDSTARTTIME']._serialized_end=337
+  _globals['_CANDLE']._serialized_start=339
+  _globals['_CANDLE']._serialized_end=449
+  _globals['_FIGIDISTRIBUTION']._serialized_start=451
+  _globals['_FIGIDISTRIBUTION']._serialized_end=542
+  _globals['_UPLOADCANDLES']._serialized_start=544
+  _globals['_UPLOADCANDLES']._serialized_end=611
 # @@protoc_insertion_point(module_scope)

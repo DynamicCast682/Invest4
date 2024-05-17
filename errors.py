@@ -11,6 +11,8 @@ class TypeCheckNone:
 class AnyBetween:
   ...
 
+class FigiFindError(Exception):
+  ...
 
 class OptionalType:
   def __init__(self, *types):
