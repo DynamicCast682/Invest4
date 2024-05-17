@@ -5,7 +5,7 @@ from abc import abstractmethod
 from decimal import Decimal
 from typing import Union
 
-from Machine.RemoteComputer.remote_computer_chanels import MachineLastCandleStatus
+from Machine.RemoteComputer.grpc_channels import FigiDistribution
 from other_vars import test_settings, PrintTest, isTestmode
 
 LOGMODE = True
@@ -22,7 +22,7 @@ DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
 
 class Orders:
-  def __init__(self, alg_name: str, figi: str, lcs: MachineLastCandleStatus):
+  def __init__(self, alg_name: str, figi: str, lcs: FigiDistribution):
     self.alg_name = alg_name
     self.figi = figi
     self.lcs = lcs

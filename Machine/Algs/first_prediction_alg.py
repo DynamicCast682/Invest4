@@ -3,7 +3,7 @@ import abc
 from Machine.Algs.first_prediction_alg_databases import FirstPredictionAlgDB
 from DataBasesStruct.ex_database import ExDataBase
 from DataBasesStruct.stocks_database import StockDataBase
-from Machine.RemoteComputer.remote_computer_databases import TwiceDb
+from Machine.RemoteComputer.rc_databases import TwiceDb
 from other_vars import timeisoformat, dayselect, save_timecast
 import datetime
 import random

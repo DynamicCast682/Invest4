@@ -4,7 +4,7 @@ import os
 from typing import Optional
 
 # from Machine.RemoteComputer.remote_computer_calc import UploadDb
-from Machine.RemoteComputer.remote_computer_databases import MachineFigi
+from Machine.RemoteComputer.rc_databases import MachineFigi
 from connection_utils import Connection, Channel
 from other_vars import async_test_settings, PrintTest, isTestmode, timecast, minuteselect, selected_one
 
@@ -13,12 +13,15 @@ MESSMODE = True
 DEBUGMODE = True
 TESTMODE = True
 
-e = PrintTest(MESSMODE)
+e = PrintTest(message_available=MESSMODE)
 le = PrintTest(LOGMODE)
 logend: PrintTest = PrintTest(log_available=LOGMODE, log_end=True)
 
 DEFTRUEKWARGS = {'log_available': True and LOGMODE, 'message_available': True and MESSMODE}
 DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
+
+
+
 
 machine_name = 'test_machine'
 available_figi_count = 3
