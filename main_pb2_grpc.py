@@ -112,7 +112,7 @@ class UploadCandlesStub(object):
         """
         self.UploadCandlesNow = channel.unary_stream(
                 '/UploadCandles/UploadCandlesNow',
-                request_serializer=main__pb2.StartTime.SerializeToString,
+                request_serializer=main__pb2.FigiAndStartTime.SerializeToString,
                 response_deserializer=main__pb2.Candle.FromString,
                 _registered_method=True)
 
@@ -131,7 +131,7 @@ def add_UploadCandlesServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'UploadCandlesNow': grpc.unary_stream_rpc_method_handler(
                     servicer.UploadCandlesNow,
-                    request_deserializer=main__pb2.StartTime.FromString,
+                    request_deserializer=main__pb2.FigiAndStartTime.FromString,
                     response_serializer=main__pb2.Candle.SerializeToString,
             ),
     }
@@ -159,7 +159,7 @@ class UploadCandles(object):
             request,
             target,
             '/UploadCandles/UploadCandlesNow',
-            main__pb2.StartTime.SerializeToString,
+            main__pb2.FigiAndStartTime.SerializeToString,
             main__pb2.Candle.FromString,
             options,
             channel_credentials,

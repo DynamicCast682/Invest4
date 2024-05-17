@@ -255,6 +255,7 @@ def selected_one(mass: list[list]) -> list:
     return rez[0]
   return rez
 
+class AsyncChain:
 
 if __name__ == '__main__':
   ...
