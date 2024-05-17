@@ -28,10 +28,7 @@ service UploadCandles {
 
 message FigiAndStartTime {
   string figi = 1;
-  oneof storn {
-    google.protobuf.NullValue null = 2;
-    ProtoDatetime start_time = 3;
-  }
+  optional ProtoDatetime start_time = 2;
 }
 
 message Candle {

@@ -7,7 +7,6 @@ from tinkoff.invest import OrderDirection, Quotation, OrderType, PostOrderRespon
 from tinkoff.invest.async_services import AsyncServices
 
 from DataBasesStruct.order_database import OrderDataBase
-from Server.server_channels import ServerLastCandleStatus
 from figi_info import Figi
 from tinkoff_async_client import Client
 from other_vars import PrintTest, async_test_settings, isTestmode
@@ -149,7 +148,7 @@ class FigiTrading:
 
   def __init__(self,
                figi_info: Figi,
-               lcs: ServerLastCandleStatus,
+               lcs,
                ):
     self.figi_info = figi_info
     self.lcs = lcs
