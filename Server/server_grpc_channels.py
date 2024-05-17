@@ -71,6 +71,7 @@ class FigiDistribution(main_pb2_grpc.FigiDistributionServicer):
     available_figi_count = request.available_figi_count
     already_used_figi = request.already_used_figi
     machine_name = request.machine_name
+    if MESSMODE: print(f'{machine_name=}')
     available_figi = self.issue_func(available_figi_count, already_used_figi, machine_name)
     self.rm_db.dump(list(zip(available_figi, [machine_name for i in range(len(available_figi))])))
     mf = self.rm_db.load(params=f'where `machine_name` = {self.rm_db.quo(machine_name)}', select='figi')
@@ -94,6 +95,7 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
     except FigiFindError:
       if MESSMODE: print("FigiFindError")
       return
+    if MESSMODE: print(f"{id(Candles)=}")
     candle = Candles(figi_info)
     #
     if not request.HasField('start_time'):

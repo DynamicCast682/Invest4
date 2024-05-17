@@ -8,9 +8,9 @@ from tinkoff.invest import HistoricCandle, CandleInterval
 from tinkoff.invest.utils import now, get_intervals
 
 from DataBasesStruct.stocks_database import StockDataBase
-from figi_info import Figi
+from figi_info import Figi, Client
 from limit_policy import LimitPolicy
-from tinkoff_async_client import Client
+
 from other_vars import isTestmode, timeisoformat, async_test_settings, PrintTest, save_timecast, \
   minuteselect
 
@@ -49,6 +49,9 @@ class Candles(Client):
     for local_from_, local_to in get_intervals(interval, from_, to):
       async with self.candle_lp:
         print(self.candle_lp.iter)
+        if MESSMODE:
+          print(f"{id(Candles)=}")
+          print(f"{hasattr(Client, 'client')=}")
         candles_response = await self.client.market_data.get_candles(
           figi=self.figi_info.figi,
           interval=interval,

@@ -1,13 +1,9 @@
 import asyncio
 import datetime
-from typing import Callable
 
 from tinkoff.invest.utils import now
 
-from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
-from tinkoff_async_client import Client
-from connection_utils import Channel
-from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings
+from other_vars import PrintTest
 
 LOGMODE = True
 MESSMODE = True
