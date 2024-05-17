@@ -55,8 +55,11 @@ class FullCheck:
 class Main:
   @classmethod
   @async_test_settings(**DEFTRUEKWARGS)
-  async def main_figi(cls, figi: str, **kwargs):
-    stocks_figi_db = StockDataBase(figi)
+  async def main_figi(cls,
+                      figi: str,
+                      stocks_db_info: DataBaseInfo,
+                      **kwargs):
+    stocks_figi_db = StockDataBase(figi, database_info=stocks_db_info)
     cls.main_figi_p << "FullCheck(stocks_figi_db, figi).wait_full_check_end()" << logend
     await FullCheck(stocks_figi_db, figi).wait_full_check_end()
     cls.main_figi_p << "FullCheck(stocks_figi_db, figi).wait_full_check_end()" << True << logend
@@ -84,8 +87,13 @@ class Main:
     p @ f'class figi_distribution register' @ e
     figi_mass = await figi_distribution.start()
     p @ f'{figi_mass=}' @ e
+    stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
+                                  StockDataBase.types)
     for figi in figi_mass:
-      asyncio.create_task(cls.main_figi(figi))
+      asyncio.create_task(cls.main_figi(
+        figi,
+        stocks_db_info,
+      ))
 
     await asyncio.Event().wait()
 

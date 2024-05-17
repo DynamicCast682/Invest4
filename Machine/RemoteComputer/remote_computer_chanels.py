@@ -117,7 +117,7 @@ class MachineUploadCandles(Connection, Channel):
 
       if start_time == rp_now_dt:
         await self.send_to_chanel(sleep_time)
-
+  @async_test_settings(test_mode=True and TESTMODE, **DEFTRUEKWARGS)
   async def start(self, figi: str,
                   upload_db: "UploadDb",
                   **kwargs):
@@ -129,7 +129,7 @@ class MachineUploadCandles(Connection, Channel):
     self.start_p @ f'{start_time=}' @ e
     await self.send_auth(**default_auth_dict_with_figi('upload_candles', figi))
     self.start_p @ [figi, start_time] @ e
-    await self.send_pickle([figi, start_time])
+    await self.send_pickle((figi, start_time))
     while True:
       candle: list = await self.get_pickle(
         types=[float, float, float, float, int, datetime.datetime]
