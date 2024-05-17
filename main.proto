@@ -1,0 +1,34 @@
+
+syntax = "proto3";
+
+import "google/protobuf/empty.proto";
+
+
+service FigiDistribution {
+  rpc MachineAvailableFigi (MachineFigiAndFigiCount) returns (ToMachineFigiToUse) {}
+
+}
+message MachineFigiAndFigiCount {
+  uint32 available_figi_count = 1;
+  repeated string already_used_figi = 2;
+}
+message ToMachineFigiToUse {
+  repeated string figi = 1;
+}
+
+service UploadCandles {
+  rpc UploadCandlesNow(google.protobuf.Empty) returns (stream Candle) {}
+}
+
+message Candle {
+  float open = 1;
+  float high = 2;
+  float low = 3;
+  float close = 4;
+  uint64 volume = 5;
+  string time = 6;
+}
+
+//service CandleStatus {
+//
+//}
