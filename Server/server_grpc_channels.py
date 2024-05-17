@@ -5,7 +5,9 @@ import pandas as pd
 import main_pb2
 import main_pb2_grpc
 from DataBasesStruct.register_machine import RegisterMachineDB
+from Server.all_init import all_init
 from Server.for_channel import ForChannel
+from Server.tinkoff_async_client import Client
 from other_vars import async_test_settings, PrintTest, test_settings, isTestmode, selected_one
 
 import abc
@@ -69,9 +71,11 @@ class FigiDistribution(main_pb2_grpc.FigiDistributionServicer):
 
 class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
   async def UploadCandlesNow(self, request: main_pb2.FigiAndStartTime, context):
+    print(f'{hasattr(Client, 'info')=}')
+    print(f'{id(Client)=}')
     figi_info: Figi = Figi(figi=request.figi)
     # request.
-    request.time
+
     print(f'{request.start_time.HasField('is_start_time_none')=}')
     # start_time: datetime.datetime = timecast(request.start_time.time, tzinfo=False)
     # candle = Candles(figi_info)
@@ -90,6 +94,11 @@ async def start_server():
   await server.start()
   await server.wait_for_termination()
 
+async def test_main():
+  await all_init()
+  print(f'{hasattr(Client, 'info')=}')
+  async for item in start_server():
+    print(item)
 
 if __name__ == '__main__':
-  asyncio.run(start_server())
+  asyncio.run(test_main())

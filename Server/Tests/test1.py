@@ -12,10 +12,11 @@
 #
 # print()
 
-import pickle
-import types
-from collections import defaultdict
-from typing import Union
+
+# import pickle
+# import types
+# from collections import defaultdict
+# from typing import Union
 
 
 # Class to represent a graph
@@ -24,14 +25,20 @@ from typing import Union
 
 # print(Union[int]. in Union[int, float])
 
-class Test1:
-  d = 2
+# class Test1:
+#   d = 2
+#
+#
+# def func(self):
+#   print(self)
+#   return "asdfasdfasd"
+#
+#
+# Test1.func = types.MethodType(func, Test1)
+# Test1.func()
 
+from Server.tinkoff_async_client import Client
 
-def func(self):
-  print(self)
-  return "asdfasdfasd"
-
-
-Test1.func = types.MethodType(func, Test1)
-Test1.func()
+print(f'test 1{id(Client)=}')
+from Server.tinkoff_async_client import Client
+print(id(Client))

@@ -1,3 +1,4 @@
+from Server.tinkoff_async_client import Client
 import asyncio
 
 import pandas as pd
@@ -5,17 +6,11 @@ from tinkoff.invest import SandboxPayInResponse, MoneyValue
 
 from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
 from Server.all_init import all_init
-from Server.server_channels import ServerFigiDistribution, ServerUploadCandles,ServerLastCandleStatus
 from Server.server_side_connection_utils import start_server
-from candles import Candles
 from figi_info import Figi
-from tinkoff_async_client import Client
+from other_vars import async_test_settings, PrintTest
 from tinkoff_trading import FigiTrading
-import myenv
-from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
-from tinkoff_async_client import Client
-from connection_utils import Channel
-from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings
+
 pd.set_option('display.max_columns', None)
 LOGMODE = True
 MESSMODE = True
@@ -142,8 +137,9 @@ class Main:
 
 async def client_test():
   await all_init()
-
-  yndx = Figi("YNDX")
+  print(f'{id(Client)=}')
+  yndx = Figi(stocks_name="YNDX")
+  exit()
   # NL0009805522
   # print(yndx.ticker)
   # print(Client.info[Client.info["isin"] == "NL0009805522"])
@@ -153,6 +149,6 @@ async def client_test():
 
 
 if __name__ == "__main__":
-  asyncio.run(Main.main())
-  # if TESTMODE:
-  #   asyncio.run(client_test())
+  # asyncio.run(Main.main())
+  if TESTMODE:
+    asyncio.run(client_test())
