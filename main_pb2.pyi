@@ -26,11 +26,15 @@ class ToMachineFigiToUse(_message.Message):
     figi: _containers.RepeatedScalarFieldContainer[str]
     def __init__(self, figi: _Optional[_Iterable[str]] = ...) -> None: ...
 
-class StartTime(_message.Message):
-    __slots__ = ("start_time",)
+class FigiAndStartTime(_message.Message):
+    __slots__ = ("figi", "start_time", "is_start_time_none")
+    FIGI_FIELD_NUMBER: _ClassVar[int]
     START_TIME_FIELD_NUMBER: _ClassVar[int]
+    IS_START_TIME_NONE_FIELD_NUMBER: _ClassVar[int]
+    figi: str
     start_time: ProtoDatetime
-    def __init__(self, start_time: _Optional[_Union[ProtoDatetime, _Mapping]] = ...) -> None: ...
+    is_start_time_none: bool
+    def __init__(self, figi: _Optional[str] = ..., start_time: _Optional[_Union[ProtoDatetime, _Mapping]] = ..., is_start_time_none: bool = ...) -> None: ...
 
 class Candle(_message.Message):
     __slots__ = ("open", "high", "low", "close", "volume", "time")

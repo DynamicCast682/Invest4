@@ -20,12 +20,15 @@ message ToMachineFigiToUse {
   repeated string figi = 1;
 }
 
+
 service UploadCandles {
-  rpc UploadCandlesNow(StartTime) returns (stream Candle) {}
+  rpc UploadCandlesNow(FigiAndStartTime) returns (stream Candle) {}
 }
 
-message StartTime {
-  ProtoDatetime start_time = 1;
+message FigiAndStartTime {
+  string figi = 1;
+  ProtoDatetime start_time = 2;
+  optional bool is_start_time_none = 3;
 }
 
 message Candle {
@@ -36,6 +39,7 @@ message Candle {
   uint64 volume = 5;
   ProtoDatetime time = 6;
 }
+
 
 //service CandleStatus {
 //
