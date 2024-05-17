@@ -7,6 +7,7 @@ from typing import Any, Callable, Union
 from errors import PickleParseError, TypeCheckNone, AnyBetween, OptionalType
 from other_vars import jsoncast, jsondecast, async_test_settings, PrintTest, isTestmode, isDebugmode, jsoncastnotsql
 
+
 LOGMODE = True
 MESSMODE = True
 DEBUGMODE = True

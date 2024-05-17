@@ -1,0 +1,27 @@
+
+syntax = "proto3";
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/empty.proto";
+
+
+
+service SayYesServices {
+  rpc SayYes (YesReq) returns (YesRes) {}
+  rpc SayYesStreamRes (YesReq) returns (stream YesRes) {}
+  rpc SSS (YesReq) returns (stream YesRes) {}
+  rpc TimeSend (TimeReq) returns (TimeReq) {}
+}
+
+message TimeReq {
+  google.protobuf.Timestamp this_time = 1;
+}
+
+message YesReq {
+  string yes_string = 1;
+}
+
+
+message YesRes {
+  string yes_string = 1;
+}

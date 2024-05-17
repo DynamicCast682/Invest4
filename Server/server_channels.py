@@ -160,6 +160,7 @@ class ServerUploadCandles(ForChannel):
       assert start_time == minuteselect(start_time), f"{start_time=} {minuteselect(start_time)=}"
     candle_gen = candle.upload(start_time)
     async for candle in candle_gen:
+      self.start_p @ f'send {candle=}' @ e
       await self.connection.send_pickle(candle)
 
 
