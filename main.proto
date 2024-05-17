@@ -2,6 +2,7 @@
 syntax = "proto3";
 
 import "google/protobuf/empty.proto";
+import "google/protobuf/struct.proto";
 
 
 message ProtoDatetime {
@@ -27,8 +28,10 @@ service UploadCandles {
 
 message FigiAndStartTime {
   string figi = 1;
-  ProtoDatetime start_time = 2;
-  optional bool is_start_time_none = 3;
+  oneof storn {
+    google.protobuf.NullValue null = 2;
+    ProtoDatetime start_time = 3;
+  }
 }
 
 message Candle {
