@@ -112,68 +112,68 @@ class Candles(Client):
         await asyncio.sleep(sleep_time)
 
 
-  @async_test_settings(message_available=True and MESSMODE, test_mode=True and TESTMODE)
-  async def pumping_quotes(self, **kwargs):
-    input("OLD pumping_quotes")
-    kla = self.db.load(params='order by time desc limit 1')
-    self.pumping_quotes_p @ kla @ e
-    data = pd.DataFrame(kla, columns=self.db.columns)
-    if data.empty:
-      start_time = self.figi_info.ticker['first_1min_candle_date']
-      # start_time = timecast('2024-04-01 01:01:01')
-    else:
-      if isTestmode(kwargs):
-        assert data['time'].iloc[-1] == data['time'].max()
-
-      start_time = (save_timecast(data['time'].max()).replace(tzinfo=datetime.timezone.utc) +
-                    datetime.timedelta(minutes=1))
-    while True:
-      cand_gen = self._candles(start_time, now() + 3 * datetime.timedelta(minutes=1))
-      empty = True
-      mass = []
-      async for candle in cand_gen:
-        list_candle = await self.candle_to_list(candle)
-        start_time = list_candle[5]
-        if isTestmode(kwargs):
-          mass.append(list_candle)
-        list_candle[5] = timeisoformat(list_candle[5])
-
-        self.pumping_quotes_p @ f'{list_candle=}' @ e
-        self.db.dump([list_candle])
-        empty = False
-
-      now_dt: datetime.datetime = now()
-      rp_now_dt = minuteselect(now_dt)
-      ready_to_check = (start_time + datetime.timedelta(minutes=1))
-      self.pumping_quotes_p @ f"empty time {ready_to_check=} {rp_now_dt}" @ e
-      if empty and ready_to_check != rp_now_dt:
-        await asyncio.sleep(1)
-        self.pumping_quotes_p @ f"empty {start_time}" @ e
-        continue
-      start_time = start_time + datetime.timedelta(minutes=1)
-
-      if isTestmode(kwargs):
-        view_df = pd.DataFrame(mass, columns=StockDataBase.columns)
-        check = view_df.loc[:, ['time', 'open']].groupby('time').count()
-        check_b = np.any(check['open'] != 1)
-        assert not check_b, f"{check[check['open'] != 1]=}"
-      mass.clear()
-
-      now_dt: datetime.datetime = now()
-      rp_now_dt = minuteselect(now_dt)
-
-      self.pumping_quotes_p @ f'{start_time=} {now_dt=}' @ e
-      if start_time == rp_now_dt:
-        await self.send_to_main(rp_now_dt)
-        now_dt: datetime.datetime = now()
-        rp_now_dt = minuteselect(now_dt)
-
-        sleep_time: float = min(60.5, max(0.0, (
-                rp_now_dt + datetime.timedelta(minutes=1) - now_dt).total_seconds())) + 2
-
-        self.pumping_quotes_p @ f'{sleep_time=}' @ e
-
-        await asyncio.sleep(sleep_time)
+  # @async_test_settings(message_available=True and MESSMODE, test_mode=True and TESTMODE)
+  # async def pumping_quotes(self, **kwargs):
+  #   input("OLD pumping_quotes")
+  #   kla = self.db.load(params='order by time desc limit 1')
+  #   self.pumping_quotes_p @ kla @ e
+  #   data = pd.DataFrame(kla, columns=self.db.columns)
+  #   if data.empty:
+  #     start_time = self.figi_info.ticker['first_1min_candle_date']
+  #     # start_time = timecast('2024-04-01 01:01:01')
+  #   else:
+  #     if isTestmode(kwargs):
+  #       assert data['time'].iloc[-1] == data['time'].max()
+  #
+  #     start_time = (save_timecast(data['time'].max()).replace(tzinfo=datetime.timezone.utc) +
+  #                   datetime.timedelta(minutes=1))
+  #   while True:
+  #     cand_gen = self._candles(start_time, now() + 3 * datetime.timedelta(minutes=1))
+  #     empty = True
+  #     mass = []
+  #     async for candle in cand_gen:
+  #       list_candle = await self.candle_to_list(candle)
+  #       start_time = list_candle[5]
+  #       if isTestmode(kwargs):
+  #         mass.append(list_candle)
+  #       list_candle[5] = timeisoformat(list_candle[5])
+  #
+  #       self.pumping_quotes_p @ f'{list_candle=}' @ e
+  #       self.db.dump([list_candle])
+  #       empty = False
+  #
+  #     now_dt: datetime.datetime = now()
+  #     rp_now_dt = minuteselect(now_dt)
+  #     ready_to_check = (start_time + datetime.timedelta(minutes=1))
+  #     self.pumping_quotes_p @ f"empty time {ready_to_check=} {rp_now_dt}" @ e
+  #     if empty and ready_to_check != rp_now_dt:
+  #       await asyncio.sleep(1)
+  #       self.pumping_quotes_p @ f"empty {start_time}" @ e
+  #       continue
+  #     start_time = start_time + datetime.timedelta(minutes=1)
+  #
+  #     if isTestmode(kwargs):
+  #       view_df = pd.DataFrame(mass, columns=StockDataBase.columns)
+  #       check = view_df.loc[:, ['time', 'open']].groupby('time').count()
+  #       check_b = np.any(check['open'] != 1)
+  #       assert not check_b, f"{check[check['open'] != 1]=}"
+  #     mass.clear()
+  #
+  #     now_dt: datetime.datetime = now()
+  #     rp_now_dt = minuteselect(now_dt)
+  #
+  #     self.pumping_quotes_p @ f'{start_time=} {now_dt=}' @ e
+  #     if start_time == rp_now_dt:
+  #       await self.send_to_main(rp_now_dt)
+  #       now_dt: datetime.datetime = now()
+  #       rp_now_dt = minuteselect(now_dt)
+  #
+  #       sleep_time: float = min(60.5, max(0.0, (
+  #               rp_now_dt + datetime.timedelta(minutes=1) - now_dt).total_seconds())) + 2
+  #
+  #       self.pumping_quotes_p @ f'{sleep_time=}' @ e
+  #
+  #       await asyncio.sleep(sleep_time)
 
   @staticmethod
   async def candle_to_list(candle: HistoricCandle) -> list:

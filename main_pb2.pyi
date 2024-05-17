@@ -1,11 +1,19 @@
 from google.protobuf import empty_pb2 as _empty_pb2
 from google.protobuf import struct_pb2 as _struct_pb2
 from google.protobuf.internal import containers as _containers
+from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
 from typing import ClassVar as _ClassVar, Iterable as _Iterable, Mapping as _Mapping, Optional as _Optional, Union as _Union
 
 DESCRIPTOR: _descriptor.FileDescriptor
+
+class LongShort(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    LONG: _ClassVar[LongShort]
+    SHORT: _ClassVar[LongShort]
+LONG: LongShort
+SHORT: LongShort
 
 class ProtoDatetime(_message.Message):
     __slots__ = ("time",)
@@ -14,18 +22,22 @@ class ProtoDatetime(_message.Message):
     def __init__(self, time: _Optional[str] = ...) -> None: ...
 
 class MachineFigiAndFigiCount(_message.Message):
-    __slots__ = ("available_figi_count", "already_used_figi")
+    __slots__ = ("available_figi_count", "already_used_figi", "machine_name")
     AVAILABLE_FIGI_COUNT_FIELD_NUMBER: _ClassVar[int]
     ALREADY_USED_FIGI_FIELD_NUMBER: _ClassVar[int]
+    MACHINE_NAME_FIELD_NUMBER: _ClassVar[int]
     available_figi_count: int
     already_used_figi: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, available_figi_count: _Optional[int] = ..., already_used_figi: _Optional[_Iterable[str]] = ...) -> None: ...
+    machine_name: str
+    def __init__(self, available_figi_count: _Optional[int] = ..., already_used_figi: _Optional[_Iterable[str]] = ..., machine_name: _Optional[str] = ...) -> None: ...
 
 class ToMachineFigiToUse(_message.Message):
-    __slots__ = ("figi",)
-    FIGI_FIELD_NUMBER: _ClassVar[int]
-    figi: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, figi: _Optional[_Iterable[str]] = ...) -> None: ...
+    __slots__ = ("add_figi", "remove_figi")
+    ADD_FIGI_FIELD_NUMBER: _ClassVar[int]
+    REMOVE_FIGI_FIELD_NUMBER: _ClassVar[int]
+    add_figi: _containers.RepeatedScalarFieldContainer[str]
+    remove_figi: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, add_figi: _Optional[_Iterable[str]] = ..., remove_figi: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class FigiAndStartTime(_message.Message):
     __slots__ = ("figi", "start_time")
@@ -50,3 +62,21 @@ class Candle(_message.Message):
     volume: int
     time: ProtoDatetime
     def __init__(self, open: _Optional[float] = ..., high: _Optional[float] = ..., low: _Optional[float] = ..., close: _Optional[float] = ..., volume: _Optional[int] = ..., time: _Optional[_Union[ProtoDatetime, _Mapping]] = ...) -> None: ...
+
+class Position(_message.Message):
+    __slots__ = ("pos", "start_price", "end_price")
+    POS_FIELD_NUMBER: _ClassVar[int]
+    START_PRICE_FIELD_NUMBER: _ClassVar[int]
+    END_PRICE_FIELD_NUMBER: _ClassVar[int]
+    pos: LongShort
+    start_price: Quotation
+    end_price: Quotation
+    def __init__(self, pos: _Optional[_Union[LongShort, str]] = ..., start_price: _Optional[_Union[Quotation, _Mapping]] = ..., end_price: _Optional[_Union[Quotation, _Mapping]] = ...) -> None: ...
+
+class Quotation(_message.Message):
+    __slots__ = ("units", "nano")
+    UNITS_FIELD_NUMBER: _ClassVar[int]
+    NANO_FIELD_NUMBER: _ClassVar[int]
+    units: int
+    nano: int
+    def __init__(self, units: _Optional[int] = ..., nano: _Optional[int] = ...) -> None: ...

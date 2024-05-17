@@ -1,4 +1,5 @@
 import abc
+import copy
 import datetime
 import logging
 import random
@@ -176,7 +177,8 @@ class DataBases(DataBaseRandomFill):
     return self.stocks_cursor.fetchall()
 
   @test_settings(message_available=True and MESSMODE)
-  def dump(self, values: list[list], **kwargs):
+  def dump(self, this_values: list[list], **kwargs):
+    values = copy.deepcopy(this_values)
     for i in range(len(values)):
       for j in range(len(values[0])):
         match values[i][j]:

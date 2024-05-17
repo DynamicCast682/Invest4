@@ -4,7 +4,7 @@ import os
 from typing import Optional
 
 # from Machine.RemoteComputer.remote_computer_calc import UploadDb
-from Machine.RemoteComputer.remote_computer_databases import MachineFigi
+from Machine.RemoteComputer.rc_databases import MachineFigi
 from connection_utils import Connection, Channel
 from other_vars import async_test_settings, PrintTest, isTestmode, timecast, minuteselect, selected_one
 
@@ -13,12 +13,15 @@ MESSMODE = True
 DEBUGMODE = True
 TESTMODE = True
 
-e = PrintTest(MESSMODE)
+e = PrintTest(message_available=MESSMODE)
 le = PrintTest(LOGMODE)
 logend: PrintTest = PrintTest(log_available=LOGMODE, log_end=True)
 
 DEFTRUEKWARGS = {'log_available': True and LOGMODE, 'message_available': True and MESSMODE}
 DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
+
+
+
 
 machine_name = 'test_machine'
 available_figi_count = 3
@@ -87,7 +90,7 @@ class MachineUploadCandles(Connection, Channel):
     Channel.__init__(self)
 
   @async_test_settings(test_mode=True and TESTMODE)
-  async def start(self,
+  async def json_start(self,
                   figi: str,
                   upload_db: "UploadDb",
                   **kwargs):
@@ -117,8 +120,33 @@ class MachineUploadCandles(Connection, Channel):
 
       if start_time == rp_now_dt:
         await self.send_to_chanel(sleep_time)
-
+  @async_test_settings(test_mode=True and TESTMODE, **DEFTRUEKWARGS)
   async def start(self, figi: str,
                   upload_db: "UploadDb",
                   **kwargs):
+    upt = upload_db.last_db_candle_time()
+    if upt is None:
+      start_time = None
+    else:
+      start_time: datetime.datetime = upt + datetime.timedelta(minutes=1)
+    self.start_p @ f'{start_time=}' @ e
+    await self.send_auth(**default_auth_dict_with_figi('upload_candles', figi))
+    self.start_p @ [figi, start_time] @ e
+    await self.send_pickle((figi, start_time))
+    while True:
+      candle: list = await self.get_pickle(
+        types=[float, float, float, float, int, datetime.datetime]
+      )
+      self.start_p @ f'{candle=}' @ e
+      upload_db.db.dump([candle])
+      if isTestmode(kwargs):
+        time_select = selected_one(upload_db.db.load(select='time'))
+        assert time_select == sorted(time_select)
+      start_time = candle[5] + datetime.timedelta(minutes=1)
+      now_dt = datetime.datetime.now()
+      rp_now_dt = minuteselect(now_dt)
+      sleep_time: float = min(60.5, max(0.0, (
+              rp_now_dt + datetime.timedelta(minutes=1) - now_dt).total_seconds())) + 2
 
+      if start_time == rp_now_dt:
+        await self.send_to_chanel(sleep_time)
