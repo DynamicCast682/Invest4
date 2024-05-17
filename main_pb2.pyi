@@ -1,4 +1,5 @@
 from google.protobuf import empty_pb2 as _empty_pb2
+from google.protobuf import struct_pb2 as _struct_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
@@ -27,14 +28,14 @@ class ToMachineFigiToUse(_message.Message):
     def __init__(self, figi: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class FigiAndStartTime(_message.Message):
-    __slots__ = ("figi", "start_time", "is_start_time_none")
+    __slots__ = ("figi", "null", "start_time")
     FIGI_FIELD_NUMBER: _ClassVar[int]
+    NULL_FIELD_NUMBER: _ClassVar[int]
     START_TIME_FIELD_NUMBER: _ClassVar[int]
-    IS_START_TIME_NONE_FIELD_NUMBER: _ClassVar[int]
     figi: str
+    null: _struct_pb2.NullValue
     start_time: ProtoDatetime
-    is_start_time_none: bool
-    def __init__(self, figi: _Optional[str] = ..., start_time: _Optional[_Union[ProtoDatetime, _Mapping]] = ..., is_start_time_none: bool = ...) -> None: ...
+    def __init__(self, figi: _Optional[str] = ..., null: _Optional[_Union[_struct_pb2.NullValue, str]] = ..., start_time: _Optional[_Union[ProtoDatetime, _Mapping]] = ...) -> None: ...
 
 class Candle(_message.Message):
     __slots__ = ("open", "high", "low", "close", "volume", "time")

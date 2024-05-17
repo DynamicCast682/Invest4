@@ -13,27 +13,28 @@ _sym_db = _symbol_database.Default()
 
 
 from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
+from google.protobuf import struct_pb2 as google_dot_protobuf_dot_struct__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nmain.proto\x1a\x1bgoogle/protobuf/empty.proto\"\x1d\n\rProtoDatetime\x12\x0c\n\x04time\x18\x01 \x01(\t\"R\n\x17MachineFigiAndFigiCount\x12\x1c\n\x14\x61vailable_figi_count\x18\x01 \x01(\r\x12\x19\n\x11\x61lready_used_figi\x18\x02 \x03(\t\"\"\n\x12ToMachineFigiToUse\x12\x0c\n\x04\x66igi\x18\x01 \x03(\t\"|\n\x10\x46igiAndStartTime\x12\x0c\n\x04\x66igi\x18\x01 \x01(\t\x12\"\n\nstart_time\x18\x02 \x01(\x0b\x32\x0e.ProtoDatetime\x12\x1f\n\x12is_start_time_none\x18\x03 \x01(\x08H\x00\x88\x01\x01\x42\x15\n\x13_is_start_time_none\"n\n\x06\x43\x61ndle\x12\x0c\n\x04open\x18\x01 \x01(\x02\x12\x0c\n\x04high\x18\x02 \x01(\x02\x12\x0b\n\x03low\x18\x03 \x01(\x02\x12\r\n\x05\x63lose\x18\x04 \x01(\x02\x12\x0e\n\x06volume\x18\x05 \x01(\x04\x12\x1c\n\x04time\x18\x06 \x01(\x0b\x32\x0e.ProtoDatetime2[\n\x10\x46igiDistribution\x12G\n\x14MachineAvailableFigi\x12\x18.MachineFigiAndFigiCount\x1a\x13.ToMachineFigiToUse\"\x00\x32\x43\n\rUploadCandles\x12\x32\n\x10UploadCandlesNow\x12\x11.FigiAndStartTime\x1a\x07.Candle\"\x00\x30\x01\x62\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\nmain.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1cgoogle/protobuf/struct.proto\"\x1d\n\rProtoDatetime\x12\x0c\n\x04time\x18\x01 \x01(\t\"R\n\x17MachineFigiAndFigiCount\x12\x1c\n\x14\x61vailable_figi_count\x18\x01 \x01(\r\x12\x19\n\x11\x61lready_used_figi\x18\x02 \x03(\t\"\"\n\x12ToMachineFigiToUse\x12\x0c\n\x04\x66igi\x18\x01 \x03(\t\"{\n\x10\x46igiAndStartTime\x12\x0c\n\x04\x66igi\x18\x01 \x01(\t\x12*\n\x04null\x18\x02 \x01(\x0e\x32\x1a.google.protobuf.NullValueH\x00\x12$\n\nstart_time\x18\x03 \x01(\x0b\x32\x0e.ProtoDatetimeH\x00\x42\x07\n\x05storn\"n\n\x06\x43\x61ndle\x12\x0c\n\x04open\x18\x01 \x01(\x02\x12\x0c\n\x04high\x18\x02 \x01(\x02\x12\x0b\n\x03low\x18\x03 \x01(\x02\x12\r\n\x05\x63lose\x18\x04 \x01(\x02\x12\x0e\n\x06volume\x18\x05 \x01(\x04\x12\x1c\n\x04time\x18\x06 \x01(\x0b\x32\x0e.ProtoDatetime2[\n\x10\x46igiDistribution\x12G\n\x14MachineAvailableFigi\x12\x18.MachineFigiAndFigiCount\x1a\x13.ToMachineFigiToUse\"\x00\x32\x43\n\rUploadCandles\x12\x32\n\x10UploadCandlesNow\x12\x11.FigiAndStartTime\x1a\x07.Candle\"\x00\x30\x01\x62\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
 _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'main_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
-  _globals['_PROTODATETIME']._serialized_start=43
-  _globals['_PROTODATETIME']._serialized_end=72
-  _globals['_MACHINEFIGIANDFIGICOUNT']._serialized_start=74
-  _globals['_MACHINEFIGIANDFIGICOUNT']._serialized_end=156
-  _globals['_TOMACHINEFIGITOUSE']._serialized_start=158
-  _globals['_TOMACHINEFIGITOUSE']._serialized_end=192
-  _globals['_FIGIANDSTARTTIME']._serialized_start=194
-  _globals['_FIGIANDSTARTTIME']._serialized_end=318
-  _globals['_CANDLE']._serialized_start=320
-  _globals['_CANDLE']._serialized_end=430
-  _globals['_FIGIDISTRIBUTION']._serialized_start=432
-  _globals['_FIGIDISTRIBUTION']._serialized_end=523
-  _globals['_UPLOADCANDLES']._serialized_start=525
-  _globals['_UPLOADCANDLES']._serialized_end=592
+  _globals['_PROTODATETIME']._serialized_start=73
+  _globals['_PROTODATETIME']._serialized_end=102
+  _globals['_MACHINEFIGIANDFIGICOUNT']._serialized_start=104
+  _globals['_MACHINEFIGIANDFIGICOUNT']._serialized_end=186
+  _globals['_TOMACHINEFIGITOUSE']._serialized_start=188
+  _globals['_TOMACHINEFIGITOUSE']._serialized_end=222
+  _globals['_FIGIANDSTARTTIME']._serialized_start=224
+  _globals['_FIGIANDSTARTTIME']._serialized_end=347
+  _globals['_CANDLE']._serialized_start=349
+  _globals['_CANDLE']._serialized_end=459
+  _globals['_FIGIDISTRIBUTION']._serialized_start=461
+  _globals['_FIGIDISTRIBUTION']._serialized_end=552
+  _globals['_UPLOADCANDLES']._serialized_start=554
+  _globals['_UPLOADCANDLES']._serialized_end=621
 # @@protoc_insertion_point(module_scope)
