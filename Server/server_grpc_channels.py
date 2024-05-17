@@ -71,6 +71,7 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
   async def UploadCandlesNow(self, request: main_pb2.FigiAndStartTime, context):
     figi_info: Figi = Figi(figi=request.figi)
     # request.
+    request.time
     print(f'{request.start_time.HasField('is_start_time_none')=}')
     # start_time: datetime.datetime = timecast(request.start_time.time, tzinfo=False)
     # candle = Candles(figi_info)
