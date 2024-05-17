@@ -1,6 +1,8 @@
+import main_pb2
+
+
 class PickleParseError:
   ...
-
 
 class TypeCheckNone:
   ...

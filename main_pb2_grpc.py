@@ -3,7 +3,6 @@
 import grpc
 import warnings
 
-from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
 import main_pb2 as main__pb2
 
 GRPC_GENERATED_VERSION = '1.63.0'
@@ -113,7 +112,7 @@ class UploadCandlesStub(object):
         """
         self.UploadCandlesNow = channel.unary_stream(
                 '/UploadCandles/UploadCandlesNow',
-                request_serializer=google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+                request_serializer=main__pb2.StartTime.SerializeToString,
                 response_deserializer=main__pb2.Candle.FromString,
                 _registered_method=True)
 
@@ -132,7 +131,7 @@ def add_UploadCandlesServicer_to_server(servicer, server):
     rpc_method_handlers = {
             'UploadCandlesNow': grpc.unary_stream_rpc_method_handler(
                     servicer.UploadCandlesNow,
-                    request_deserializer=google_dot_protobuf_dot_empty__pb2.Empty.FromString,
+                    request_deserializer=main__pb2.StartTime.FromString,
                     response_serializer=main__pb2.Candle.SerializeToString,
             ),
     }
@@ -160,7 +159,7 @@ class UploadCandles(object):
             request,
             target,
             '/UploadCandles/UploadCandlesNow',
-            google_dot_protobuf_dot_empty__pb2.Empty.SerializeToString,
+            main__pb2.StartTime.SerializeToString,
             main__pb2.Candle.FromString,
             options,
             channel_credentials,
