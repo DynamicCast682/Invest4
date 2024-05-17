@@ -8,7 +8,7 @@ from DataBasesStruct.register_machine import RegisterMachineDB
 from Server.all_init import all_init
 from Server.for_channel import ForChannel
 from Server.tinkoff_async_client import Client
-from other_vars import async_test_settings, PrintTest, test_settings, isTestmode, selected_one
+from other_vars import async_test_settings, PrintTest, test_settings, isTestmode, selected_one, timeisoformat
 
 import abc
 import asyncio
@@ -24,9 +24,10 @@ from Server.candles import Candles
 from Server.figi_info import Figi
 from Server.for_channel import ForChannel
 from connection_utils import Channel, Connection
-from errors import PickleParseError, OptionalType
+from errors import PickleParseError, OptionalType, FigiFindError
 from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings, timecast, selected_one, \
   to_hash
+
 LOGMODE = True
 MESSMODE = True
 DEBUGMODE = True
@@ -62,6 +63,7 @@ class FigiDistribution(main_pb2_grpc.FigiDistributionServicer):
 
   def __init__(self):
     ...
+
   async def MachineAvailableFigi(self,
                                  request: main_pb2.MachineFigiAndFigiCount,
                                  context) -> main_pb2.ToMachineFigiToUse:
@@ -72,24 +74,30 @@ class FigiDistribution(main_pb2_grpc.FigiDistributionServicer):
 class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
   async def UploadCandlesNow(self, request: main_pb2.FigiAndStartTime, context):
     print(f'{id(Client)=}')
-    # figi_info: Figi = Figi(figi=request.figi)
-    # request.
-    # print([request.figi])
 
-    print(f'{request.WhichOneof('storn')=}')
-    yield main_pb2.Candle(
-      open=1,
-      high=2,
-      low=3,
-      close=4,
-      volume=5,
-      time=main_pb2.ProtoDatetime(
-        time="1333-01-02 02:02:02"
+    try:
+      figi_info: Figi = Figi(figi=request.figi)
+    except FigiFindError:
+      return
+    candle = Candles(figi_info)
+    #
+    if not request.HasField('start_time'):
+      start_time = figi_info.ticker['first_1min_candle_date']
+    else:
+      start_time: datetime.datetime = timecast(request.start_time.time, tzinfo=False)
+    if TESTMODE:
+      assert start_time == minuteselect(start_time), f"{start_time=} {minuteselect(start_time)=}"
+    async for candle in candle.upload(start_time):
+      yield main_pb2.Candle(
+        open=candle[0],
+        high=candle[1],
+        low=candle[2],
+        close=candle[3],
+        volume=candle[4],
+        time=main_pb2.ProtoDatetime(
+          time=timeisoformat(candle[5])
+        )
       )
-    )
-
-    # start_time: datetime.datetime = timecast(request.start_time.time, tzinfo=False)
-    # candle = Candles(figi_info)
 
 
 async def start_server():
@@ -105,11 +113,13 @@ async def start_server():
   await server.start()
   await server.wait_for_termination()
 
+
 async def test_main():
   await all_init()
   print(f'{id(Client)=}')
   async for item in start_server():
     print(item)
+
 
 if __name__ == '__main__':
   asyncio.run(test_main())

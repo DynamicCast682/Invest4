@@ -18,7 +18,8 @@ message MachineFigiAndFigiCount {
   repeated string already_used_figi = 2;
 }
 message ToMachineFigiToUse {
-  repeated string figi = 1;
+  repeated string add_figi = 1;
+  repeated string remove_figi = 2;
 }
 
 
