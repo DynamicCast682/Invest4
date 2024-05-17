@@ -13,11 +13,25 @@
 # print()
 
 import pickle
+import types
 from collections import defaultdict
 from typing import Union
+
 
 # Class to represent a graph
 
 # pickle.loads()
 
-print(Union[int]. in Union[int, float])
+# print(Union[int]. in Union[int, float])
+
+class Test1:
+  d = 2
+
+
+def func(self):
+  print(self)
+  return "asdfasdfasd"
+
+
+Test1.func = types.MethodType(func, Test1)
+Test1.func()

@@ -4,6 +4,10 @@ syntax = "proto3";
 import "google/protobuf/empty.proto";
 
 
+message ProtoDatetime {
+  string time = 1;
+}
+
 service FigiDistribution {
   rpc MachineAvailableFigi (MachineFigiAndFigiCount) returns (ToMachineFigiToUse) {}
 
@@ -17,7 +21,11 @@ message ToMachineFigiToUse {
 }
 
 service UploadCandles {
-  rpc UploadCandlesNow(google.protobuf.Empty) returns (stream Candle) {}
+  rpc UploadCandlesNow(StartTime) returns (stream Candle) {}
+}
+
+message StartTime {
+  ProtoDatetime start_time = 1;
 }
 
 message Candle {
@@ -26,7 +34,7 @@ message Candle {
   float low = 3;
   float close = 4;
   uint64 volume = 5;
-  string time = 6;
+  ProtoDatetime time = 6;
 }
 
 //service CandleStatus {
