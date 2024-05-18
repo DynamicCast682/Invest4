@@ -1,3 +1,6 @@
+from typing import Iterable, AsyncIterable
+
+import google.protobuf.empty_pb2
 import grpc
 import numpy as np
 import pandas as pd
@@ -101,7 +104,8 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
     if not request.HasField('start_time'):
       start_time = figi_info.ticker['first_1min_candle_date']
     else:
-      start_time: datetime.datetime = timecast(request.start_time.time, tzinfo=False)
+      start_time: datetime.datetime = timecast(request.start_time.time)
+    if MESSMODE: print(f"{start_time=}")
     if TESTMODE:
       assert start_time == minuteselect(start_time), f"{start_time=} {minuteselect(start_time)=}"
     async for candle in candle.upload(start_time):
@@ -116,6 +120,10 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
         )
       )
 
+
+class CandleStatus(main_pb2_grpc.CandleStatusServicer):
+  async def LongShortPosition(self, request_iterator: AsyncIterable[main_pb2.Position], context):
+    return
 
 async def start_server(figi_mass: list,
                        channel_obj: asyncio.Queue):

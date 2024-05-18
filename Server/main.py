@@ -4,7 +4,7 @@ from Server.server_grpc_channels import FigiDistribution, start_server
 import asyncio
 
 import pandas as pd
-from tinkoff.invest import SandboxPayInResponse, MoneyValue
+from tinkoff.invest import SandboxPayInResponse, MoneyValue, Quotation
 
 from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
 from figi_info import Figi
@@ -73,7 +73,7 @@ DEFPORT = 3306
 class Main:
   # name_mass = ['YNDX', 'SBER', 'VTBR', 'ROSN', 'MOEX', 'MTSS', 'TCSG', 'VKCO', 'GAZP']
   # name_mass = ['ROSN']
-  name_mass = ['YNDX']
+  name_mass = ['YNDX', 'SBER']
 
   @classmethod
   def name_mass_to_figi_mass(cls, name_mass: list):
