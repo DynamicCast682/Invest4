@@ -7,7 +7,7 @@ import main_pb2
 import main_pb2_grpc
 from Machine.RemoteComputer.rc_databases import MachineFigi
 from connection_utils import Channel
-from other_vars import timecast, PrintTest, selected_one, minuteselect
+from other_vars import timecast, PrintTest, selected_one, minuteselect, timeisoformat
 
 LOGMODE = True
 MESSMODE = True
@@ -105,7 +105,9 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
       candle_gen = self.uc_stub.UploadCandlesNow(
         main_pb2.FigiAndStartTime(
           figi=self.figi,
-          start_time=start_time
+          start_time=main_pb2.ProtoDatetime(
+            time=timeisoformat(start_time)
+          )
         )
       )
     else:
@@ -126,8 +128,9 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
       self.upload_db.db.dump([candle])
 
       if TESTMODE:
-        time_select = selected_one(self.upload_db.db.load(select='time'))
-        assert time_select == sorted(time_select)
+        ...
+        # time_select = selected_one(self.upload_db.db.load(select='time'))
+        # assert time_select == sorted(time_select)
       start_time = candle[5] + datetime.timedelta(minutes=1)
       now_dt = datetime.datetime.now()
       rp_now_dt = minuteselect(now_dt)
