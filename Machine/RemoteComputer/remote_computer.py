@@ -46,10 +46,11 @@ class FullCheck:
     self.figi_frame = pd.DataFrame(self.figi_db.load(params='order by time asc limit 20'), columns=self.figi_db.columns)
 
   async def wait_full_check_end(self, cnt: int = 10):
+    return
     # PredictionAlgInstruments(self.fpa_db, self.figi_frame).main_motion2()
-    tda = TwiceDangerAlg(self.figi, self.figi_frame)
-    if tda.ready_to_compute():
-      tda.twice_danger_alg()
+    # tda = TwiceDangerAlg(self.figi, self.figi_frame)
+    # if tda.ready_to_compute():
+    #   tda.twice_danger_alg()
 
 
 class Main:
@@ -59,9 +60,10 @@ class Main:
                       figi: str,
                       stocks_db_info: DataBaseInfo,
                       **kwargs):
+    if MESSMODE: print(f'{figi=}')
     stocks_figi_db = StockDataBase(figi, database_info=stocks_db_info)
     cls.main_figi_p << "FullCheck(stocks_figi_db, figi).wait_full_check_end()" << logend
-    await FullCheck(stocks_figi_db, figi).wait_full_check_end()
+    # await FullCheck(stocks_figi_db, figi).wait_full_check_end()
     cls.main_figi_p << "FullCheck(stocks_figi_db, figi).wait_full_check_end()" << True << logend
     # asyncio.create_task(InvestCalculation(stocks_figi_db, figi, ip, port).first_prediction_alg)
     # ic = InvestCalculation(stocks_figi_db, figi, ip, port)

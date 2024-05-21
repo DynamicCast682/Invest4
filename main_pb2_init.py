@@ -17,6 +17,3 @@ def proto_quotation_to_tinkoff_quotation(proto_quotation: main_pb2.ProtoQuotatio
 
 def tinkoff_quotation_to_proto_quotation(tinkoff_quotation: Quotation) -> main_pb2.ProtoQuotation:
   return main_pb2.ProtoQuotation(tinkoff_quotation.units, tinkoff_quotation.nano)
-
-class UnionQuotation(Quotation, main_pb2.ProtoQuotation):
-  ...

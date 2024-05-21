@@ -39,7 +39,7 @@ class MetaStocksDBCache(type):
     return MetaStocksDBCache.__meta_db_storage[key]
 
 
-class StockDataBase(DataBases, metaclass=MetaStocksDBCache):
+class StockDataBase(DataBases):
   columns = ['open', 'high', 'low', 'close', 'volume', 'time']
   types = {
     'open': float,
