@@ -18,7 +18,8 @@ def timecast(time_string: str, *, tzinfo=True) -> datetime.datetime:
 
 
 if __name__ == '__main__':
-  ...
+  t = timecast("2024-05-20 00:00:00")
+  print(t.weekday())
 
 
 def timeisoformat(this_time: datetime.datetime | str) -> str:
@@ -259,8 +260,3 @@ def selected_one(mass: list[list]) -> list:
 class AsyncChain:
   ...
 
-
-
-
-if __name__ == '__main__':
-  ...

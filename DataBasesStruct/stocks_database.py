@@ -5,7 +5,7 @@ import pandas as pd
 
 from DataBasesStruct.databases import DEFDBARGS, DataBases
 from DataBasesStruct.ex_database import ExDataBase
-from other_vars import PrintTest, test_settings, rightkwargs, DataBaseInfo
+from other_vars import PrintTest, test_settings, rightkwargs, DataBaseInfo, selected_one, dayselect
 
 LOGMODE = True
 MESSMODE = True
@@ -53,9 +53,10 @@ class StockDataBase(DataBases):
   def __init__(self,
                figi: str,
                *,
-               database_info: DataBaseInfo,
+               database_info
                ):
     self.figi = figi
+    # database_info = DataBaseInfo(*DEFMACHINESTOCKSARGS, self.columns, self.types)
     super().__init__(table_name=figi,
                      database_info=database_info)
 
@@ -71,6 +72,18 @@ volume float not null,
 time datetime not null
 )''')
     self.stocks_connection.commit()
+
+  def delete_weekend_days(self):
+
+    days = pd.Series(selected_one(self.load(select='time'))).apply(lambda x: dayselect(x)).drop_duplicates()
+    days_to_delete = days[[day.weekday() in [6, 0] for day in days]]
+    st = [f'(("{day}" <= time) and (time < "{day + datetime.timedelta(days=1)}"))' for day in days_to_delete]
+    print(' or '.join(st))
+    self.delete(params=' or '.join(st))
+
+  def check_weekends(self):
+    days = pd.Series(selected_one(self.load(select='time'))).apply(lambda x: dayselect(x)).drop_duplicates()
+    return not any([day.weekday() in [6, 0] for day in days])
 
   @staticmethod
   def select_unique(view_df: pd.DataFrame):
@@ -112,7 +125,9 @@ time datetime not null
 
 
 if __name__ == "__main__":
-  if TESTMODE:
-    f = StockDataBase("bbg006l8g4h1")
-    print(f.check_asc())
-    # print(f.make_unique_and_asc())
+  # d = StockDataBase('bbg006l8g4h1').load_unique(['time'], params='limit 20')
+  # print(d)
+  stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
+                                StockDataBase.types)
+  d = StockDataBase('bbg006l8g4h1', database_info=stocks_db_info)
+  print(d.get_tables())
