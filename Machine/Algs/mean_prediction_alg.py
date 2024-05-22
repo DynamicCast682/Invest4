@@ -99,7 +99,7 @@ class MeanPrediction(PredictionAlgInstruments):
       moved_frame = self.move_lc_df(self.frame, below_time=day + datetime.timedelta(days=1))
       lc_frame = LorentzianClassification(moved_frame).data
       del moved_frame
-      lc_day_frame = self.select_day(lc_frame, day)
+      lc_day_frame = self.select_day(lc_frame, day, start_bias=datetime.timedelta(hours=1))
       del lc_frame
       max_series, min_series, prediction_series = self.mean_get(lc_day_frame)
       # if MESSMODE: print(self.figi, day, max_series, min_series, prediction_series)

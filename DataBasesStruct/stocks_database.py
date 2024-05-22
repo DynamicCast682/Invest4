@@ -57,6 +57,7 @@ class StockDataBase(DataBases):
                ):
     self.figi = figi
     # database_info = DataBaseInfo(*DEFMACHINESTOCKSARGS, self.columns, self.types)
+    self.database_info = database_info
     super().__init__(table_name=figi,
                      database_info=database_info)
 
@@ -85,6 +86,12 @@ time datetime not null
     days = pd.Series(selected_one(self.load(select='time'))).apply(lambda x: dayselect(x)).drop_duplicates()
     return not any([day.weekday() in [6, 0] for day in days])
 
+  def delete_weekends_in_all_tables(self, without: list = None):
+    if without is None:
+      without = []
+    tables = self.get_tables()
+    for table in list(set(tables) - set(without)):
+      StockDataBase(figi=table, database_info=self.database_info).delete_weekend_days()
   @staticmethod
   def select_unique(view_df: pd.DataFrame):
     return view_df.drop_duplicates(subset=['time'])
@@ -130,4 +137,4 @@ if __name__ == "__main__":
   stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
                                 StockDataBase.types)
   d = StockDataBase('bbg006l8g4h1', database_info=stocks_db_info)
-  print(d.get_tables())
+  d.delete_weekends_in_all_tables(without=['bbg006l8g4h1'])

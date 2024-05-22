@@ -247,7 +247,10 @@ class DataBases(DataBaseRandomFill):
 
   def get_tables(self):
     self.stocks_cursor.execute(f'show tables')
-    return  selected_one(self.stocks_cursor.fetchall())
+    return selected_one(self.stocks_cursor.fetchall())
+
+
+
   def delete_and_dump(self, values: list[list]):
     input(f"CONFIRM DELETE {self.table_name}")
     self.delete_data()

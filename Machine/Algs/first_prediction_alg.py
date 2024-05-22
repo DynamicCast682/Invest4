@@ -72,21 +72,21 @@ class PredictionAlgInstruments:
   def select_day(cls,
                  this_df: pd.DataFrame,
                  select_time: datetime.datetime = None,
+                 start_bias: datetime.timedelta = None,
                  **kwargs) -> pd.DataFrame:
     if select_time is None:
       select_time = this_df['time'].max().to_pydatetime()
 
     start_time, end_time = cls.__one_day_select(select_time)
-    if isTestmode(kwargs):
-      assert start_time + datetime.timedelta(days=1) == end_time
-      cls.select_day_p @ start_time @ " ||| " @ end_time @ e
+    if start_bias is not None:
+      start_time = start_time + start_bias
     time_series = this_df['time']
     new_df = this_df[(start_time <= time_series) & (time_series < end_time)]
     if isTestmode(kwargs):
       max_time = dayselect(new_df['time'].max())
       min_time = dayselect(new_df['time'].min())
       assert max_time == min_time
-    return new_df
+    return new_df.reset_index(drop=True)
 
   @test_settings(test_mode=True and TESTMODE)
   def load_min(self,
