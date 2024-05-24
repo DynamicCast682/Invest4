@@ -55,7 +55,7 @@ class MeanPrediction(PredictionAlgInstruments):
     max_mass = np.concatenate([np.array(max_mass[::-1][1:]), np.array([np.nan])])
     min_mass = np.concatenate([np.array(min_mass[::-1][1:]), np.array([np.nan])])
 
-    cl.iloc[not_trade_time] = np.nan
+    cl.iat[not_trade_time] = np.nan
 
     ma_cl = (max_mass - cl)
     cl_mi = (cl - min_mass)

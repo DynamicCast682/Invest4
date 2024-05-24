@@ -1,25 +1,19 @@
 import abc
-
-from Machine.Algs.first_prediction_alg_databases import FirstPredictionAlgDB
-from DataBasesStruct.ex_database import ExDataBase
-from DataBasesStruct.stocks_database import StockDataBase
-from Machine.RemoteComputer.rc_databases import TwiceDb
-from other_vars import timeisoformat, dayselect, save_timecast
 import datetime
-import random
-import time
+import pickle
 from itertools import product
-from other_vars import PrintTest, test_settings, isTestmode, \
-  isDebugmode, system_kwargs, rightkwargs
-import importlib
+
 import numpy as np
 import pandas as pd
+import plotly.graph_objs as go
 from advanced_ta.LorentzianClassification.Classifier import LorentzianClassification
 from pandas import Timestamp
-import sys
-import unittest
-from other_vars import timecast
-from functools import lru_cache
+
+from DataBasesStruct.stocks_database import StockDataBase
+from Machine.Algs.lc_df import LCDFDB
+from Machine.RemoteComputer.rc_databases import TwiceDb
+from other_vars import PrintTest, test_settings, isTestmode, DataBaseInfo
+from other_vars import timeisoformat, dayselect, save_timecast
 
 pd.set_option('display.max_columns', None)
 
@@ -37,6 +31,84 @@ DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
 
 class PredictionAlgInstruments:
+  @classmethod
+  def get_days(cls, figi_frame) -> pd.Series:
+    days: pd.Series = figi_frame['time'].apply(lambda _: _.replace(hour=0, minute=0)).drop_duplicates()
+    return days.sort_values(ascending=False)
+
+  @classmethod
+  def lc_day_frame_dump(cls, figi, frame):
+    day_frame_db = LCDFDB(figi)
+    # day_frame_db.clear()
+    explored_days = day_frame_db.load().keys()
+    all_days = cls.get_days(frame).iloc[1:]
+    explore_days = sorted(set(all_days) - set(explored_days), reverse=True)
+    for day in explore_days:
+      print(f'{day=}')
+      moved_frame = cls.move_lc_df(frame, below_time=day + datetime.timedelta(days=1))
+      lc_frame = LorentzianClassification(moved_frame).data
+      del moved_frame
+      lc_day_frame = cls.select_day(lc_frame, day, start_bias=datetime.timedelta(hours=1))
+      del lc_frame
+      print(f'{(lc_day_frame['prediction'] != 0).sum()}')
+      day_frame_db.dump(day, lc_day_frame)
+
+
+  @classmethod
+  def display(cls,
+              target,
+              join_points=None,
+              max_mass=None,
+              min_mass=None):
+    data = [go.Candlestick(x=target['time'],
+                           open=target['open'],
+                           high=target['high'],
+                           low=target['low'],
+                           close=target['close']
+                           ),
+
+            ]
+
+    # if join_points is not None:
+    #   data.append(go.Figure(data=[go.Scatter(
+    #     x=target['time'], y=join_points
+    #   )]))
+    fig = go.Figure(data=data)
+    if join_points is not None:
+      p = np.where(target['prediction'] == -8, target['close'], np.nan)
+      # this_points = np.where(p != np.nan, join_points, np.nan)
+      fig.add_scatter(x=target['time'],
+                      y=join_points,
+                      mode='markers',
+                      marker=dict(color="green", size=8),
+                      text=target['prediction'].map(lambda x: str(x))
+                      )
+      # fig.add_bar(x=target['time'], y=target['prediction'])
+      fig.add_scatter(x=target['time'],
+                      y=p,
+                      mode='markers',
+                      marker=dict(color="red", size=5),
+
+                      )
+      if max_mass is not None:
+        fig.add_trace(go.Scatter(
+          x=target['time'],
+          y=max_mass,
+          mode='lines'
+        ))
+    fig.show()
+
+  @classmethod
+  def day_frame_creator(cls):
+
+    day_frame = pickle.load(open('day_frame.dat', 'rb'))
+    candles_cnt = len(day_frame)
+    day_frame['close'] = range(candles_cnt)
+    day_frame['open'] = day_frame['close'] - 1
+    day_frame['high'] = day_frame['close'] + 1
+    day_frame['low'] = day_frame['close']
+    day_frame['prediction'] = 2
+    return day_frame
 
   @classmethod
   @test_settings(test_mode=True and TESTMODE)
@@ -109,6 +181,7 @@ class PredictionAlgInstruments:
   @classmethod
   @test_settings(message_available=True and MESSMODE, test_mode=True and TESTMODE)
   def prediction_day(cls, frame: pd.DataFrame, **kwargs) -> dict:
+    input("OLD PREDICTION DAY")
     max_mass = [-10 ** 10]
     min_mass = [10 ** 10]
     frame = frame.reset_index(drop=True)
@@ -236,6 +309,13 @@ class PredictionAlgInstruments:
 #       StockDataBase.check_unique()
 #     lc = LorentzianClassification(pre_lc).data.sort_values('time')
 
+if __name__ == '__main__':
+  figi = 'bbg006l8g4h1'
+  stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
+                                StockDataBase.types)
+  figi_db = StockDataBase(figi, database_info=stocks_db_info)
+  frame = pd.DataFrame(figi_db.load(), columns=StockDataBase.columns)
+  PredictionAlgInstruments.lc_day_frame_dump(figi, frame)
 
 class AllAlg(abc.ABC):
   @abc.abstractmethod
@@ -309,9 +389,3 @@ class TwiceDangerAlg(PredictionAlgInstruments, AllAlg):
   def ready_to_compute(self, *, day_size=20) -> bool:
     days: pd.Series = self.figi_frame['time'].apply(lambda _: _.replace(hour=0, minute=0)).drop_duplicates()
     return len(days) >= day_size
-
-
-
-
-if __name__ == "__main__":
-  ...
