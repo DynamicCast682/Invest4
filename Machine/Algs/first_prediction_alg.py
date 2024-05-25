@@ -6,7 +6,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 import plotly.graph_objs as go
-from advanced_ta.LorentzianClassification.Classifier import LorentzianClassification
+from Machine.advanced_ta.LorentzianClassification.Classifier import LorentzianClassification
 from pandas import Timestamp
 
 from DataBasesStruct.stocks_database import StockDataBase
@@ -50,7 +50,7 @@ class PredictionAlgInstruments:
       del moved_frame
       lc_day_frame = cls.select_day(lc_frame, day, start_bias=datetime.timedelta(hours=1))
       del lc_frame
-      print(f'{(lc_day_frame['prediction'] != 0).sum()}')
+      print(f'{(lc_day_frame["prediction"] != 0).sum()}')
       day_frame_db.dump(day, lc_day_frame)
 
 
@@ -58,6 +58,7 @@ class PredictionAlgInstruments:
   def display(cls,
               target,
               join_points=None,
+              end_points=None,
               max_mass=None,
               min_mass=None):
     data = [go.Candlestick(x=target['time'],
@@ -75,7 +76,7 @@ class PredictionAlgInstruments:
     #   )]))
     fig = go.Figure(data=data)
     if join_points is not None:
-      p = np.where(target['prediction'] == -8, target['close'], np.nan)
+      # p = np.where(target['prediction'] == -8, target['close'], np.nan)
       # this_points = np.where(p != np.nan, join_points, np.nan)
       fig.add_scatter(x=target['time'],
                       y=join_points,
@@ -84,18 +85,25 @@ class PredictionAlgInstruments:
                       text=target['prediction'].map(lambda x: str(x))
                       )
       # fig.add_bar(x=target['time'], y=target['prediction'])
+      # fig.add_scatter(x=target['time'],
+      #                 y=p,
+      #                 mode='markers',
+      #                 marker=dict(color="red", size=5),
+      #
+      #                 )
+    if end_points is not None:
       fig.add_scatter(x=target['time'],
-                      y=p,
+                      y=end_points,
                       mode='markers',
-                      marker=dict(color="red", size=5),
-
+                      marker=dict(color="red", size=8),
+                      text=target['prediction'].map(lambda x: str(x))
                       )
-      if max_mass is not None:
-        fig.add_trace(go.Scatter(
-          x=target['time'],
-          y=max_mass,
-          mode='lines'
-        ))
+    if max_mass is not None:
+      fig.add_trace(go.Scatter(
+        x=target['time'],
+        y=max_mass,
+        mode='lines'
+      ))
     fig.show()
 
   @classmethod

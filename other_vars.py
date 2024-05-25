@@ -2,6 +2,7 @@ import datetime
 import hashlib
 import json
 import logging
+from types import EllipsisType
 from typing import Any, Union
 
 import numpy as np
@@ -242,8 +243,8 @@ def isTestmode(sl: dict) -> bool:
   return sl.get('tm', False)
 
 
-def to_hash(item: Union[str, ...]) -> Union[str, ...]:
-  if type(item) is ...:
+def to_hash(item: Union[str, bytes, EllipsisType]) -> Union[str, EllipsisType]:
+  if item is ...:
     return ...
   if type(item) is str:
     return hashlib.sha256(item.encode('utf-8')).hexdigest()
