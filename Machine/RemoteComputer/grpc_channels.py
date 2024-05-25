@@ -25,7 +25,7 @@ GRPC_IP = '192.168.1.129'
 GRPC_PORT = 13564
 
 machine_name = 'test_machine'
-available_figi_count = 3
+available_figi_count = 9
 
 
 class GRPCMain:
@@ -83,7 +83,7 @@ class FigiDistribution(Channel, GRPCMain, metaclass=OneClassInit):
       self.mf.dump([[add]])
     for remove in decree.remove_figi:
       self.mf.delete(f'where `figi` = {self.mf.quo(remove)}')
-    return selected_one(self.mf.load())
+    return selected_one(self.mf.load(select='figi'))
 
 
 class CandleStatus(GRPCMain, metaclass=OneClassInit):
@@ -96,6 +96,7 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
   def __init__(self, figi: str, upload_db: "UploadDb"):
     self.figi = figi
     self.upload_db = upload_db
+    if MESSMODE: print(f'UPLOAD DB INIT UPLOAD CANDLES {id(self.upload_db)} {id(self.upload_db.db)} {self.upload_db.db.table_name=}')
     Channel.__init__(self)
 
   async def start(self):
@@ -125,6 +126,7 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
                 grpc_candle.close,
                 grpc_candle.volume,
                 timecast(grpc_candle.time.time)]
+      print(f'{self.figi=} {id(self.upload_db)=}')
       self.upload_db.db.dump([candle])
 
       if TESTMODE:

@@ -5,7 +5,7 @@ import pandas as pd
 
 from DataBasesStruct.databases import DEFDBARGS, DataBases
 from DataBasesStruct.ex_database import ExDataBase
-from other_vars import PrintTest, test_settings, rightkwargs, DataBaseInfo
+from other_vars import PrintTest, test_settings, rightkwargs, DataBaseInfo, selected_one, dayselect
 
 LOGMODE = True
 MESSMODE = True
@@ -39,7 +39,7 @@ class MetaStocksDBCache(type):
     return MetaStocksDBCache.__meta_db_storage[key]
 
 
-class StockDataBase(DataBases, metaclass=MetaStocksDBCache):
+class StockDataBase(DataBases):
   columns = ['open', 'high', 'low', 'close', 'volume', 'time']
   types = {
     'open': float,
@@ -53,9 +53,11 @@ class StockDataBase(DataBases, metaclass=MetaStocksDBCache):
   def __init__(self,
                figi: str,
                *,
-               database_info: DataBaseInfo,
+               database_info
                ):
     self.figi = figi
+    # database_info = DataBaseInfo(*DEFMACHINESTOCKSARGS, self.columns, self.types)
+    self.database_info = database_info
     super().__init__(table_name=figi,
                      database_info=database_info)
 
@@ -72,6 +74,24 @@ time datetime not null
 )''')
     self.stocks_connection.commit()
 
+  def delete_weekend_days(self):
+
+    days = pd.Series(selected_one(self.load(select='time'))).apply(lambda x: dayselect(x)).drop_duplicates()
+    days_to_delete = days[[day.weekday() in [6, 0] for day in days]]
+    st = [f'(("{day}" <= time) and (time < "{day + datetime.timedelta(days=1)}"))' for day in days_to_delete]
+    print(' or '.join(st))
+    self.delete(params=' or '.join(st))
+
+  def check_weekends(self):
+    days = pd.Series(selected_one(self.load(select='time'))).apply(lambda x: dayselect(x)).drop_duplicates()
+    return not any([day.weekday() in [6, 0] for day in days])
+
+  def delete_weekends_in_all_tables(self, without: list = None):
+    if without is None:
+      without = []
+    tables = self.get_tables()
+    for table in list(set(tables) - set(without)):
+      StockDataBase(figi=table, database_info=self.database_info).delete_weekend_days()
   @staticmethod
   def select_unique(view_df: pd.DataFrame):
     return view_df.drop_duplicates(subset=['time'])
@@ -112,7 +132,9 @@ time datetime not null
 
 
 if __name__ == "__main__":
-  if TESTMODE:
-    f = StockDataBase("bbg006l8g4h1")
-    print(f.check_asc())
-    # print(f.make_unique_and_asc())
+  # d = StockDataBase('bbg006l8g4h1').load_unique(['time'], params='limit 20')
+  # print(d)
+  stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
+                                StockDataBase.types)
+  d = StockDataBase('bbg006l8g4h1', database_info=stocks_db_info)
+  d.delete_weekends_in_all_tables(without=['bbg006l8g4h1'])

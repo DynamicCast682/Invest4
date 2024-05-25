@@ -11,8 +11,7 @@ import main_pb2
 from DataBasesStruct.stocks_database import StockDataBase
 from Machine.RemoteComputer.order_types import Orders
 from other_vars import PrintTest, test_settings, timecast, save_timecast, timeisoformat, async_test_settings
-from main_pb2_init import proto_quotation_to_tinkoff_quotation as p2t, tinkoff_quotation_to_proto_quotation as t2p, \
-  UnionQuotation
+from main_pb2_init import proto_quotation_to_tinkoff_quotation as p2t, tinkoff_quotation_to_proto_quotation as t2p
 
 LOGMODE = True
 MESSMODE = True

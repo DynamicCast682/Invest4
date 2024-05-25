@@ -2,6 +2,7 @@ import datetime
 import hashlib
 import json
 import logging
+from types import EllipsisType
 from typing import Any, Union
 
 import numpy as np
@@ -18,7 +19,8 @@ def timecast(time_string: str, *, tzinfo=True) -> datetime.datetime:
 
 
 if __name__ == '__main__':
-  ...
+  t = timecast("2024-05-20 00:00:00")
+  print(t.weekday())
 
 
 def timeisoformat(this_time: datetime.datetime | str) -> str:
@@ -241,8 +243,8 @@ def isTestmode(sl: dict) -> bool:
   return sl.get('tm', False)
 
 
-def to_hash(item: Union[str, ...]) -> Union[str, ...]:
-  if type(item) is ...:
+def to_hash(item: Union[str, bytes, EllipsisType]) -> Union[str, EllipsisType]:
+  if item is ...:
     return ...
   if type(item) is str:
     return hashlib.sha256(item.encode('utf-8')).hexdigest()
@@ -259,8 +261,3 @@ def selected_one(mass: list[list]) -> list:
 class AsyncChain:
   ...
 
-
-
-
-if __name__ == '__main__':
-  ...
