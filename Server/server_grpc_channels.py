@@ -1,36 +1,25 @@
-from typing import Iterable, AsyncIterable
+import asyncio
+import datetime
+import uuid
+from typing import AsyncIterable
 
-import google.protobuf.empty_pb2
 import grpc
 import numpy as np
 import pandas as pd
-from tinkoff.invest.async_services import OperationsService
+import tinkoff.invest
+from tinkoff.invest import PostOrderResponse, OrderDirection, OrderType
 
 import main_pb2
 import main_pb2_grpc
 from DataBasesStruct.register_machine import RegisterMachineDB
-from Server.all_init import all_init
-from Server.for_channel import ForChannel
-from Server.tinkoff_async_client import Client
-from other_vars import async_test_settings, PrintTest, test_settings, isTestmode, selected_one, timeisoformat
-
-import abc
-import asyncio
-import datetime
-from abc import abstractmethod
-from types import NoneType
-
-import numpy as np
-import pandas as pd
-
-from DataBasesStruct.register_machine import RegisterMachineDB
+from Server.all_init import all_init, Client
 from Server.candles import Candles
 from Server.figi_info import Figi
-from Server.for_channel import ForChannel
-from connection_utils import Channel, Connection
-from errors import PickleParseError, OptionalType, FigiFindError
-from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings, timecast, selected_one, \
-  to_hash
+from Server.main_brain import MainBrain
+from errors import FigiFindError
+from main_pb2_init import proto_quotation_to_tinkoff_quotation as p2t
+from other_vars import PrintTest, minuteselect, timecast, selected_one
+from other_vars import timeisoformat
 
 LOGMODE = True
 MESSMODE = True
@@ -123,8 +112,40 @@ class UploadCandles(main_pb2_grpc.UploadCandlesServicer):
 
 
 class CandleStatus(main_pb2_grpc.CandleStatusServicer):
+  async def actions(self, position: main_pb2.Position, quantity: int):
+    figi_info = Figi(figi=position.figi)
+    order_id = str(uuid.uuid4())
+    if position.pos == main_pb2.Position.pos.LONG:
+      market_buy_response: PostOrderResponse = await Client.client.orders.post_order(
+        instrument_id=figi_info.instrument_id,
+        quantity=quantity,
+        direction=OrderDirection.ORDER_DIRECTION_BUY,
+        account_id=Client.account_id,
+        order_type=OrderType.ORDER_TYPE_MARKET,
+        order_id=order_id,
+      )
+      # доделать
+      limit_buy_response: PostOrderResponse = await Client.client.orders.post_order(
+        # figi=self.figi_info.figi,
+        instrument_id=figi_info.instrument_id,
+        quantity=quantity,
+        price=price,
+        direction=OrderDirection.ORDER_DIRECTION_SELL,
+        account_id=Client.account_id,
+        order_type=OrderType.ORDER_TYPE_LIMIT,
+        order_id=order_id,
+
+      )
+
+
   async def LongShortPosition(self, request_iterator: AsyncIterable[main_pb2.Position], context):
-    return
+    async for position in request_iterator:
+      start_price: tinkoff.invest.Quotation = p2t(position.start_price)
+      end_price: tinkoff.invest.Quotation = p2t(position.end_price)
+      quantity: int = await MainBrain.ask_for_permission(position)
+      if quantity == 0:
+        continue
+      asyncio.create_task(self.actions(position, quantity))
 
 
 async def start_server(figi_mass: list,
@@ -133,11 +154,13 @@ async def start_server(figi_mass: list,
   server = grpc.aio.server()
   fd = FigiDistribution(figi_mass)
   uc = UploadCandles()
+  cs = CandleStatus()
   main_pb2_grpc.add_FigiDistributionServicer_to_server(fd, server)
   main_pb2_grpc.add_UploadCandlesServicer_to_server(uc, server)
+  main_pb2_grpc.add_CandleStatusServicer_to_server(cs, server)
   server.add_insecure_port('[::]:13564')
   p @ f"GRPC Server start" @ e
-  await channel_obj.put((fd, uc,))
+  await channel_obj.put((fd, uc, cs))
   await server.start()
   await server.wait_for_termination()
 

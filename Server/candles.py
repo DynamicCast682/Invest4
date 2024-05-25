@@ -48,7 +48,7 @@ class Candles(Client):
     # #\\\\\\\\\ppppppppplllllllllooooooo
     for local_from_, local_to in get_intervals(interval, from_, to):
       async with self.candle_lp:
-        print(self.candle_lp.iter)
+        print(f'{self.candle_lp.iter=} {id(self.candle_lp.iter)=}')
         if MESSMODE:
           print(f"{id(Candles)=}")
           print(f"{hasattr(Client, 'client')=}")

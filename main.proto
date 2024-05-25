@@ -52,6 +52,7 @@ message Position {
   ProtoQuotation start_price = 2;
   ProtoQuotation end_price = 3;
   string alg_name = 4;
+  string figi = 5;
 }
 
 message ProtoQuotation {

@@ -6,7 +6,7 @@ from abc import abstractmethod
 from tinkoff.invest import OrderDirection, Quotation, OrderType, PostOrderResponse
 from tinkoff.invest.async_services import AsyncServices
 
-from DataBasesStruct.order_database import OrderDataBase
+
 from figi_info import Figi
 from tinkoff_async_client import Client
 from other_vars import PrintTest, async_test_settings, isTestmode
@@ -26,10 +26,6 @@ DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
 class Orders(Client):
   odb = OrderDataBase()
-  direction_dict = {
-    'buy': OrderDirection(1),
-    'sell': OrderDirection(2)
-  }
 
   @classmethod
   async def get_orders(cls) -> list:
@@ -54,14 +50,6 @@ class Orders(Client):
     all_order_ids = await cls.cansel_all_orders(alg_name)
     open_length = len(all_order_ids)
     await cls.market_order(open_length, )
-
-  @classmethod
-  async def long(cls,
-                 quantity: int,
-                 price: Quotation,
-                 bias: Quotation,
-                 ):
-    cls.market_order(quantity, 'buy')
 
   @classmethod
   async def market_order(cls,
@@ -115,34 +103,6 @@ async def trading_test():
 if __name__ == "__main__":
   if TESTMODE:
     asyncio.run(trading_test())
-
-
-class Direct:
-  ...
-
-
-class FirstPredictionAlgOrders(Direct):
-  @classmethod
-  def direct(cls, order_dict: "OrderDict"):
-    data = OrderDict(order_dict['data'])
-    match data['type']:
-      case 'long':
-        ...
-      case _:
-        ...
-
-class TwicePredictionAlg:
-  @classmethod
-  def direct(cls, order_dict: "OrderDict"):
-    data = OrderDict(order_dict['data'])
-    match data['type']:
-      case 'long':
-        ...
-      case 'short':
-        ...
-      case _:
-        ...
-
 
 class FigiTrading:
 

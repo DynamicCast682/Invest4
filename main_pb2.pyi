@@ -64,16 +64,18 @@ class Candle(_message.Message):
     def __init__(self, open: _Optional[float] = ..., high: _Optional[float] = ..., low: _Optional[float] = ..., close: _Optional[float] = ..., volume: _Optional[int] = ..., time: _Optional[_Union[ProtoDatetime, _Mapping]] = ...) -> None: ...
 
 class Position(_message.Message):
-    __slots__ = ("pos", "start_price", "end_price", "alg_name")
+    __slots__ = ("pos", "start_price", "end_price", "alg_name", "figi")
     POS_FIELD_NUMBER: _ClassVar[int]
     START_PRICE_FIELD_NUMBER: _ClassVar[int]
     END_PRICE_FIELD_NUMBER: _ClassVar[int]
     ALG_NAME_FIELD_NUMBER: _ClassVar[int]
+    FIGI_FIELD_NUMBER: _ClassVar[int]
     pos: LongShort
     start_price: ProtoQuotation
     end_price: ProtoQuotation
     alg_name: str
-    def __init__(self, pos: _Optional[_Union[LongShort, str]] = ..., start_price: _Optional[_Union[ProtoQuotation, _Mapping]] = ..., end_price: _Optional[_Union[ProtoQuotation, _Mapping]] = ..., alg_name: _Optional[str] = ...) -> None: ...
+    figi: str
+    def __init__(self, pos: _Optional[_Union[LongShort, str]] = ..., start_price: _Optional[_Union[ProtoQuotation, _Mapping]] = ..., end_price: _Optional[_Union[ProtoQuotation, _Mapping]] = ..., alg_name: _Optional[str] = ..., figi: _Optional[str] = ...) -> None: ...
 
 class ProtoQuotation(_message.Message):
     __slots__ = ("units", "nano")
