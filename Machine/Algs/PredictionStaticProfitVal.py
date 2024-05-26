@@ -29,6 +29,7 @@ class PredictionStaticProfitVal(PredictionAlgInstruments):
     return True
 
   def one_day_limited_orders(self):
+    ...
     # day = dayselect(day_frame['time'].iat[0])
     # # print(f'{day=}')
     # max_mass = [-10 ** 10]
