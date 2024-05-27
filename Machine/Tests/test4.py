@@ -38,8 +38,48 @@ import pandas as pd
 # a = np.array([12, 543, 657, 87, 4, 32])
 # a[[0, 1, 3]] = 0
 # print(a[[0, 1, 3]])
-d = np.zeros((5, 5))
-d[[1, 2], [1, 2]] = np.array([50, 51])
-d[3, 4] = np.nan
-print(np.nan)
-print(np.where(d == 50))
+# d = np.zeros((5, 5))
+# d[[1, 2], [1, 2]] = np.array([50, 51])
+# d[3, 4] = np.nan
+# print(np.nan)
+# print(np.where(d == 50))
+# print(np.triu(np.ones((3, 2), dtype=np.bool_), k=1))
+# a = np.repeat([np.eye(5, 5)], repeats=3, axis=0)
+# b = np.array([1, 2, 3])
+# z = np.repeat([np.repeat([b], repeats=5, axis=0)], repeats=6, axis=0)
+# z[0][1][0] = 2
+# z[0][2][0] = 3
+# print(z)
+# print('-------------')
+# print(z.T)
+# a = np.eye(5, 5)
+# v = np.repeat([a.T], repeats=6, axis=0)
+#
+# print(v)
+
+# m = 3
+# n = 2
+# block = np.array([
+#     [1, 2],
+#     [3, 5],
+#     [6, 9]
+#   ])
+# z = np.repeat(block, repeats=n, axis=1)
+# print(z)
+# print(np.resize(z, (m, n, n)))
+# k = np.repeat([a.T], repeats=3, axis=0)
+# print(k.T)
+# k = np.array([1, 2, 3])
+# print(np.repeat([k, k + 1], repeats=3, axis=1))
+
+# f = np.linspace(0, 19, 5)
+# print(f.astype(dtype=np.int64))
+f = np.array([
+  [1, 2],
+  [3, 4]
+])
+f[[
+  [0, 0],
+  [0, 1]
+]] = 50
+print(f)

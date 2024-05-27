@@ -258,6 +258,12 @@ def selected_one(mass: list[list]) -> list:
   return rez
 
 
-class AsyncChain:
-  ...
+class MarkTime:
+  def __init__(self, message: str = 'Time -'):
+    self.message = message
+  def __enter__(self):
+    self.st = datetime.datetime.now()
 
+  def __exit__(self, exc_type, exc_val, exc_tb):
+    self.et = datetime.datetime.now()
+    print(self.message, (self.et - self.st).total_seconds())
