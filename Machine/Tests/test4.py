@@ -1,5 +1,5 @@
-import numpy as np
-import pandas as pd
+# import numpy as np
+# import pandas as pd
 
 # data = pd.DataFrame([
 #   [1, 2, 4],
@@ -74,12 +74,51 @@ import pandas as pd
 
 # f = np.linspace(0, 19, 5)
 # print(f.astype(dtype=np.int64))
+# f = np.array([
+#   [1, 2],
+#   [3, 4]
+# ])
+# f[[
+#   [0, 0],
+#   [0, 1]
+# ]] = 50
+# print(f)
+
+import cupy as np
+
 f = np.array([
-  [1, 2],
-  [3, 4]
+  [[1, 2, 56],
+   [3, 4, 546]],
+
+  [[6, 51, 81],
+   [30, 40, 657]],
+
 ])
-f[[
-  [0, 0],
-  [0, 1]
-]] = 50
-print(f)
+# x = np.array([[1], [2], [3]])
+#
+# y = np.array([4, 5, 6])
+#
+# d = np.broadcast_to(y, (3, 4))
+# print(d)
+print(np.array([]).size)
+# h = np.arange(0, 2000)
+# for i in range(0, 2000, 19):
+#   print(i * 0.01, h[i:i + 19]*0.01)
+# k = np.array([
+#   ['1', '2', '66'],
+#   ['3', '4', '88']
+# ])
+# v=np.roll(f, 1)
+# print(v)
+# v[:1] = np.nan
+# print(v)
+# print(np.where(f == 1))
+# print(np.roll(np.array([1, 2, 3]), 1))
+# print(f.shape)
+# print(np.flip(f, axis=2))
+# print(f.sum(axis=2))
+# d = np.repeat(f, rep  eats=3, axis=1)
+# print(d)
+# print('---------------------')
+# g = np.resize(d, (2, 2, 3))
+# print(g)

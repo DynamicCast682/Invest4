@@ -20,6 +20,9 @@ class LCDFDB:
   def __init__(self, figi):
     self.figi = figi
 
+  def __len__(self):
+    return len(self.load())
+
   def load(self) -> dict:
     path = f'LCDF/lc_df_db_{self.figi}.dat'
     if not os.path.exists(path):

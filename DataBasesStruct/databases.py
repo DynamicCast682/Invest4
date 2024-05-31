@@ -198,7 +198,7 @@ class DataBases(DataBaseRandomFill):
         'True', 'true')[1:-1]
 
       ex_command = f'insert {self.table_name}({", ".join(self.columns)}) values ' + str_values
-      self.dump_p @ ex_command @ e
+      # self.dump_p @ ex_command @ e
       self.stocks_cursor.execute(ex_command)
 
     self.stocks_connection.commit()

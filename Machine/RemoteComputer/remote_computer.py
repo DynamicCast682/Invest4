@@ -10,6 +10,7 @@ from Machine.Algs.first_prediction_alg import PredictionAlgInstruments
 from Machine.Algs.first_prediction_alg_databases import FirstPredictionAlgDB
 from DataBasesStruct.stocks_database import StockDataBase
 from Machine.RemoteComputer.calc import InvestCalculation, UploadDb
+from Machine.RemoteComputer.info_data import stocks_db_info_list
 from Machine.RemoteComputer.rc_databases import DEFDBMACHINEARGS
 from Machine.RemoteComputer.grpc_channels import UploadCandles, FigiDistribution, GRPCMain
 from connection_utils import Connection, Channel
@@ -88,8 +89,7 @@ class Main:
     p @ f'class figi_distribution register' @ e
     figi_mass = await figi_distribution.start()
     p @ f'{figi_mass=}' @ e
-    stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
-                                  StockDataBase.types)
+    stocks_db_info = DataBaseInfo(*stocks_db_info_list, StockDataBase.columns, StockDataBase.types)
     for figi in figi_mass:
       asyncio.create_task(cls.main_figi(
         figi,
