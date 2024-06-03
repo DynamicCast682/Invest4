@@ -94,13 +94,20 @@ f = np.array([
    [30, 40, 657]],
 
 ])
+print(f.sum(axis=0))
 # x = np.array([[1], [2], [3]])
 #
 # y = np.array([4, 5, 6])
 #
 # d = np.broadcast_to(y, (3, 4))
 # print(d)
-print(np.array([]).size)
+# class Test1:
+#   def __init__(self):
+#     ...
+#   def __getitem__(self, *item):
+#     print(item)
+#   def __setitem__(self, key, value):
+# print(Test1()[1])
 # h = np.arange(0, 2000)
 # for i in range(0, 2000, 19):
 #   print(i * 0.01, h[i:i + 19]*0.01)

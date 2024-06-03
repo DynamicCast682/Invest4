@@ -9,6 +9,7 @@ import pandas as pd
 
 from DataBasesStruct.FastDb import fastdb
 from Machine.Algs.Algs_db.LCPSPVSL_db import LCPSPVSL_DB
+from Machine.Algs.Algs_db.PickleStopLossDb import PickleStopLossDb
 from Machine.advanced_ta.LorentzianClassification.Classifier import LorentzianClassification
 
 from pandas import Timestamp, MultiIndex
@@ -26,8 +27,8 @@ INF_INDEX = 60000
 
 class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
 
-  def low_cpu_check_long(self, day_frame):
-    day = dayselect(day_frame['time'].iat[0])
+  def low_cpu_check_long(self, day_frame, day):
+    # day = dayselect(day_frame['time'].iat[0])
 
     frame = day_frame.reset_index(drop=True)
     hi = np.array(frame['high'].to_list())
@@ -98,7 +99,7 @@ class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
     # pv_n_array = np.array(r)
     # print(pv_p_array)
     # pred_list = np.array(list(range(-8, 9)))
-    self.brute_force_with_pos_mat_index(hi, lo, cl, prediction, last_close_price)
+    self.brute_force_with_pos_mat_index(hi, lo, cl, prediction, last_close_price, day)
     # for pred in pred_list:
     #   for pv_n in pv_n_array:
     #     spi = self.brute_force_with_pos_mat_index(hi, lo, cl, pred_list, prediction, last_close_price)
@@ -156,12 +157,12 @@ class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
     # assert np.all(min_indexes > assert_check1)
     return min_indexes
 
-  def brute_force_with_pos_mat_index(self, hi, lo, cl, prediction, last_close_price):
+  def brute_force_with_pos_mat_index(self, hi, lo, cl, prediction, last_close_price, day):
 
-    elements = 2000
+    elements = 21000
     r = np.arange(0, elements) * 0.01 + 0.01
     rn = -r
-    at_the_same_time = 80
+    at_the_same_time = 100
     n = len(cl)
     m = len(r)
 
@@ -181,12 +182,17 @@ class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
     diff_lcp_cl_mat = np.repeat(np.array([diff_lcp_cl]), repeats=m, axis=0) # матрица разницы цен закрытия и последней цены (m, n)
 
     right_pred_list = sorted(set(prediction.tolist()) - set([50]))
+    pdb = PickleStopLossDb('E:/InvestPickleData', right_pred_list, self.figi, day)
+    # pdb.create_all_files('long', list(range(0, elements, at_the_same_time)))
+    # input('end')
     this_time = 1
     for pos in range(0, elements, at_the_same_time):
       print(datetime.timedelta(seconds=int(((elements - pos) // at_the_same_time)*(this_time))).__str__())
       st = datetime.datetime.now()
+      result_array_mass = []
       this_p_r = r[pos:pos + at_the_same_time] # просто для continue
       this_m = at_the_same_time
+
       if this_p_r.size == 0:
         continue
       this_cl_pv_p_mat = cl_pv_p_mat[pos:pos + at_the_same_time] # обрезанная матрица цен закрытия с в лонг позитивными профит валами
@@ -239,19 +245,22 @@ class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
 
           # max_sum = long_price_sum.max() # максимальная сумма
           # print(long_price_sum)
-          sum_p_pv = np.repeat(np.array([this_p_r]), repeats=at_the_same_time, axis=0).T
-          sum_n_pv = np.repeat(np.array([this_n_r]), repeats=at_the_same_time, axis=0)
+          # sum_p_pv = np.repeat(np.array([this_p_r]), repeats=at_the_same_time, axis=0).T
+          # sum_n_pv = np.repeat(np.array([this_n_r]), repeats=at_the_same_time, axis=0)
           # print(sum_p_pv)
           # print(sum_n_pv)
           # print(sum_p_pv.ravel().shape)
           # print(sum_n_pv.ravel().shape)
           # print(long_price_sum.ravel().shape)
           # print(np.full(at_the_same_time ** 2, pred).shape)
-          result_array = np.concatenate([np.array([np.full(at_the_same_time ** 2, pred)]), np.array([sum_p_pv.ravel()]), np.array([sum_n_pv.ravel()]), np.array([long_price_sum.ravel()])], axis=0).T
-          result_array = result_array[result_array[:, 3] != 0]
-          result_array = result_array.tolist()
-          print(f'{len(result_array)=}')
-          self.sl_db.dump(result_array)
+          # result_array = np.concatenate([np.array([np.full(at_the_same_time ** 2, pred)]), np.array([sum_p_pv.ravel()]), np.array([sum_n_pv.ravel()]), np.array([long_price_sum.ravel()])], axis=0).T
+          # result_array = result_array[result_array[:, 3] != 0]
+          pdb.append_long(long_price_sum, pred, pos, neg)
+          # result_array_mass.append(result_array)
+          # result_array = result_array.tolist()
+          # print(f'{len(result_array)=}')
+          # self.sl_db.dump_many(result_array)
+          # input()
           # print(result_array)
           # input()
           # result_array = np.array().T
@@ -305,6 +314,10 @@ class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
           # print(np.all(pr == ppr))
           # input()
           # assert math.isclose(sp, max_sum) and math.isclose(sf, max_sum), f"{sf} {sp} {max_sum}"
+
+      # result_array_mass = np.concatenate(result_array_mass).tolist()
+      # self.sl_db.dump_many(result_array_mass)
+      # self.sl_db.update_sums()
       et = datetime.datetime.now()
       this_time = (et - st).total_seconds()
 
@@ -463,15 +476,19 @@ class PredictionStaticProfitValStopLossBruteForce(PredictionAlgInstruments):
     # print(len(self.lc_df_db))
     # input()
     self.sl_db = LCPSPVSL_DB(self.figi)
-    self.sl_db.refresh_table()
+    # self.sl_db.refresh_table()
 
   def explore(self, *, days_size=20, explore_size=100):
     day_frame_dict = self.lc_df_db.load()
     for_val = 30
+    # mi = float('inf')
+    # ma = -float('inf')
     for day in list(day_frame_dict.keys())[:for_val]:
       day_frame = day_frame_dict[day]
-      self.low_cpu_check_long(day_frame)
+      # ma = max(day_frame['high'].max() - day_frame['low'].min(), ma)
+      self.low_cpu_check_long(day_frame, day)
       # input("END ONE DAY")
+    # print(ma)
 
 
 if __name__ == '__main__':
