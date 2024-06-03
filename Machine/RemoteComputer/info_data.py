@@ -12,5 +12,6 @@ machine_info = {
 }
 
 stocks_db_info_list = ['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles']
+stocks_db_info = DataBaseInfo(*stocks_db_info_list, StockDataBase.columns, StockDataBase.types)
 lcp_stv_sl_list = ['127.0.0.1', 3306, 'root', 'mysql_pass', 'lcp_stv_sl_db']
 # pickle.dump(info, open('info.dat', 'wb'))
