@@ -1,4 +1,18 @@
+import numpy as np
+import pandas as pd
 import ta as python_ta
+
+from DataBasesStruct.stocks_database import StockDataBase
+from other_vars import DataBaseInfo, selected_one
+
+import plotly
+
+import plotly.graph_objs as go
+
+import plotly.express as px
+
+from plotly.subplots import make_subplots
+
 
 
 class ta:
@@ -37,4 +51,19 @@ class ta:
 
     hist = macd - signal
     rez = show_Hist * hist
+    return rez
 
+if __name__ == '__main__':
+  figi = 'bbg006l8g4h1'
+  stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
+                                StockDataBase.types)
+  db = StockDataBase(figi, database_info=stocks_db_info)
+
+  g = ta.macd(pd.Series(selected_one(db.load(select='close', params='limit 720'))))
+  fig = go.Figure([
+    go.Bar(
+      x=np.arange(len(g)),
+      y=g
+    )
+  ])
+  fig.show()
