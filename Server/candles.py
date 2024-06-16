@@ -14,7 +14,7 @@ from figi_info import Figi, Client
 from limit_policy import LimitPolicy
 
 from other_vars import isTestmode, timeisoformat, async_test_settings, PrintTest, save_timecast, \
-  minuteselect, timecast
+  minuteselect, timecast, allminuteselect
 
 LOGMODE = True
 MESSMODE = True
@@ -29,6 +29,14 @@ DEFTRUEKWARGS = {'log_available': True and LOGMODE, 'message_available': True an
 DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
 
+def interval_comparison(interval):
+  if interval == CandleInterval.CANDLE_INTERVAL_5_MIN:
+    return 5
+  elif interval == CandleInterval.CANDLE_INTERVAL_1_MIN:
+    return 1
+  raise ValueError(f"Wrong Candle Interval")
+
+
 class Candles(Client):
   candle_lp = LimitPolicy('candles')
 
@@ -37,53 +45,37 @@ class Candles(Client):
     super().__init__()
 
   # @async_test_settings(test_mode=True and TESTMODE)
-  async def candles_to_csv(self, start_time, csv_path, **kwargs):
+  async def candles_to_csv(self, start_time, csv_path,
+                           interval=CandleInterval.CANDLE_INTERVAL_1_MIN, **kwargs):
     candles_mass = []
     self.pumping_quotes_p = PrintTest(**DEFTRUEKWARGS)
+    int_interval = interval_comparison(interval)
+    time_kwargs = {'minutes': int_interval}
+    last_candle_time: datetime.datetime = None
+    print(time_kwargs)
     while True:
-      cand_gen = self._candles(start_time, now() + 3 * datetime.timedelta(minutes=1))
+      cand_gen = self._candles(start_time, now() + 3 * datetime.timedelta(minutes=1),
+                               interval=interval)
       empty = True
-      mass = []
       async for candle in cand_gen:
         list_candle = await self.candle_to_list(candle)
-        start_time = list_candle[5]
+        last_candle_time = list_candle[5]
 
         self.pumping_quotes_p @ f'{list_candle=}' @ e
-        mass.append(list_candle)
         candles_mass.append(list_candle)
         empty = False
 
       now_dt: datetime.datetime = now()
-      rp_now_dt = minuteselect(now_dt)
-      ready_to_check = (start_time + datetime.timedelta(minutes=1))
-      self.pumping_quotes_p @ f"empty time {ready_to_check=} {rp_now_dt}" @ e
-      if empty and ready_to_check != rp_now_dt:
-        await asyncio.sleep(1)
-        self.pumping_quotes_p @ f"empty {start_time}" @ e
-        continue
-      start_time = start_time + datetime.timedelta(minutes=1)
+      ds_now_dt = allminuteselect(now_dt, int_interval)
+      last_candle_time.tzinfo
+      print(ds_now_dt.tzinfo, last_candle_time.tzinfo)
+      if ds_now_dt == last_candle_time:
 
-      if isTestmode(kwargs):
-        view_df = pd.DataFrame(mass, columns=StockDataBase.columns)
-        check = view_df.loc[:, ['time', 'open']].groupby('time').count()
-        check_b = np.any(check['open'] != 1)
-        assert not check_b, f"{check[check['open'] != 1]=}"
-      mass.clear()
-
-      now_dt: datetime.datetime = now()
-      rp_now_dt = minuteselect(now_dt)
-
-      self.pumping_quotes_p @ f'{start_time=} {now_dt=}' @ e
-      if start_time == rp_now_dt:
-        now_dt: datetime.datetime = now()
         rp_now_dt = minuteselect(now_dt)
 
         sleep_time: float = min(60.5, max(0.0, (
                 rp_now_dt + datetime.timedelta(minutes=1) - now_dt).total_seconds())) + 2
 
-        self.pumping_quotes_p @ f'{sleep_time=}' @ e
-
-        break
     df = pd.DataFrame(candles_mass, columns=StockDataBase.columns)
     df.to_csv(csv_path)
 
@@ -240,9 +232,11 @@ class Candles(Client):
       candle.time
     ]
 
+
 async def candles_test():
   await all_init()
-  await Candles(Figi(figi=yndx_figi)).candles_to_csv(timecast("2024-05-26 01:01:01"), 'last_csv.csv')
+  await Candles(Figi(figi=yndx_figi)).candles_to_csv(timecast("2022-05-26 01:01:01"), 'last_csv.csv',
+                                                     interval=CandleInterval.CANDLE_INTERVAL_5_MIN)
 
 
 if __name__ == '__main__':

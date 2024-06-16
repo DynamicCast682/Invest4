@@ -47,6 +47,40 @@ def minuteselect(this_time: datetime.datetime | Timestamp) -> datetime.datetime:
   return this_time.replace(second=0, microsecond=0)
 
 
+def allminuteselect(this_time: datetime.datetime | Timestamp, interval: int) -> datetime.datetime:
+  this_time: datetime.datetime = save_timecast(this_time)
+  minute = (this_time.minute // interval) * interval
+
+  return datetime.datetime(year=this_time.year,
+                           month=this_time.month,
+                           day=this_time.day,
+                           hour=this_time.hour,
+                           minute=minute,
+                           second=0,
+                           microsecond=0)
+
+
+from tinkoff.invest.utils import now
+
+if __name__ == '__main__':
+  r = allminuteselect(now(), 5)
+  # r.tzinfo = datetime.timezone.utc
+  r.astimezone(tzinfo=datetime.timezone.utc)
+  print(r.tzinfo)
+
+
+# def allselect(this_time: datetime.datetime | Timestamp, interval: int) -> datetime.datetime:
+#   this_time: datetime.datetime = save_timecast(this_time)
+#   minute = this_time.minute // interval
+#
+#   return datetime.datetime(year=this_time.year,
+#                            month=this_time.month,
+#                            day=this_time.day,
+#                            minute=minute,
+#                            second=0,
+#                            microsecond=0)
+
+
 class PrintTest:
   def __init__(self, log_available: bool = True, message_available: bool = True, *, log_end: bool = False):
     self.log_available = log_available
@@ -261,6 +295,7 @@ def selected_one(mass: list[list]) -> list:
 class MarkTime:
   def __init__(self, message: str = 'Time -'):
     self.message = message
+
   def __enter__(self):
     self.st = datetime.datetime.now()
 
