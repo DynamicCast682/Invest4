@@ -1,15 +1,14 @@
-from Server.server_grpc_channels import FigiDistribution, start_server
 from Server.tinkoff_async_client import Client
+from Server.server_grpc_channels import FigiDistribution, start_server
+
 import asyncio
 
 import pandas as pd
-from tinkoff.invest import SandboxPayInResponse, MoneyValue
+from tinkoff.invest import SandboxPayInResponse, MoneyValue, Quotation
 
 from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
-from Server.all_init import all_init
 from figi_info import Figi
 from other_vars import async_test_settings, PrintTest
-from tinkoff_trading import FigiTrading
 
 pd.set_option('display.max_columns', None)
 LOGMODE = True
@@ -71,9 +70,9 @@ DEFPORT = 3306
 
 
 class Main:
-  # name_mass = ['YNDX', 'SBER', 'VTBR', 'ROSN', 'MOEX', 'MTSS', 'TCSG', 'VKCO', 'GAZP']
+  name_mass = ['YNDX', 'SBER', 'VTBR', 'ROSN', 'MOEX', 'MTSS', 'TCSG', 'VKCO', 'GAZP']
   # name_mass = ['ROSN']
-  name_mass = ['YNDX']
+  # name_mass = ['YNDX', 'SBER', 'VTBR']
 
   @classmethod
   def name_mass_to_figi_mass(cls, name_mass: list):
@@ -127,7 +126,7 @@ class Main:
       channel_obj
     ))
 
-    fd, uc, *_ = await channel_obj.get()
+    fd, uc, cs = await channel_obj.get()
 
     # figi_mass = ['a', 'b', 'c', 'd', 'e', 'eqw']
     # SuitableStocksDataBase().fill_info_table(Client.info)

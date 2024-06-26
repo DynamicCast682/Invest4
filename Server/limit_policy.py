@@ -1,13 +1,9 @@
 import asyncio
 import datetime
-from typing import Callable
 
 from tinkoff.invest.utils import now
 
-from DataBasesStruct.suitable_stocks_database import SuitableStocksDataBase
-from tinkoff_async_client import Client
-from connection_utils import Channel
-from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings
+from other_vars import PrintTest
 
 LOGMODE = True
 MESSMODE = True
@@ -62,14 +58,13 @@ class LimitPolicy(metaclass=MetaLimitPolicyCache):
       else:
         await asyncio.sleep(0.1)
         await self.__aenter__()
+    self.iter -= 1
 
   async def __aexit__(self, exc_type, exc_val, exc_tb):
     next_min = now().minute
     if self.now_min != next_min:
       self.now_min: int = next_min
       self.iter = self.base_val
-    else:
-      self.iter -= 1
 
 
 async def limit_policy_main():

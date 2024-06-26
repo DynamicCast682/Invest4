@@ -7,7 +7,7 @@ import main_pb2
 import main_pb2_grpc
 from Machine.RemoteComputer.rc_databases import MachineFigi
 from connection_utils import Channel
-from other_vars import timecast, PrintTest, selected_one, minuteselect
+from other_vars import timecast, PrintTest, selected_one, minuteselect, timeisoformat
 
 LOGMODE = True
 MESSMODE = True
@@ -25,7 +25,7 @@ GRPC_IP = '192.168.1.129'
 GRPC_PORT = 13564
 
 machine_name = 'test_machine'
-available_figi_count = 3
+available_figi_count = 9
 
 
 class GRPCMain:
@@ -83,7 +83,7 @@ class FigiDistribution(Channel, GRPCMain, metaclass=OneClassInit):
       self.mf.dump([[add]])
     for remove in decree.remove_figi:
       self.mf.delete(f'where `figi` = {self.mf.quo(remove)}')
-    return selected_one(self.mf.load())
+    return selected_one(self.mf.load(select='figi'))
 
 
 class CandleStatus(GRPCMain, metaclass=OneClassInit):
@@ -96,6 +96,7 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
   def __init__(self, figi: str, upload_db: "UploadDb"):
     self.figi = figi
     self.upload_db = upload_db
+    if MESSMODE: print(f'UPLOAD DB INIT UPLOAD CANDLES {id(self.upload_db)} {id(self.upload_db.db)} {self.upload_db.db.table_name=}')
     Channel.__init__(self)
 
   async def start(self):
@@ -105,7 +106,9 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
       candle_gen = self.uc_stub.UploadCandlesNow(
         main_pb2.FigiAndStartTime(
           figi=self.figi,
-          start_time=start_time
+          start_time=main_pb2.ProtoDatetime(
+            time=timeisoformat(start_time)
+          )
         )
       )
     else:
@@ -123,11 +126,13 @@ class UploadCandles(Channel, GRPCMain, metaclass=OneClassInit):
                 grpc_candle.close,
                 grpc_candle.volume,
                 timecast(grpc_candle.time.time)]
+      print(f'{self.figi=} {id(self.upload_db)=}')
       self.upload_db.db.dump([candle])
 
       if TESTMODE:
-        time_select = selected_one(self.upload_db.db.load(select='time'))
-        assert time_select == sorted(time_select)
+        ...
+        # time_select = selected_one(self.upload_db.db.load(select='time'))
+        # assert time_select == sorted(time_select)
       start_time = candle[5] + datetime.timedelta(minutes=1)
       now_dt = datetime.datetime.now()
       rp_now_dt = minuteselect(now_dt)

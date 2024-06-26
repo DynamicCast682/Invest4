@@ -42,7 +42,9 @@ class Client:
 
   @classmethod
   async def __choose_account(cls) -> str:
+    await cls.check_sandbox_account()
     ga: GetAccountsResponse = await cls.client.users.get_accounts()
+    print(ga)
     return ga.accounts[0].id
 
   @classmethod
@@ -109,8 +111,9 @@ class Client:
   @classmethod
   async def check_sandbox_account(cls):
     accounts = await cls.client.users.get_accounts()
-
+    print(accounts.accounts)
     if not accounts.accounts:
+      print('yes')
       await cls.client.sandbox.open_sandbox_account()
 
 

@@ -8,11 +8,13 @@ from tinkoff.invest import HistoricCandle, CandleInterval
 from tinkoff.invest.utils import now, get_intervals
 
 from DataBasesStruct.stocks_database import StockDataBase
-from figi_info import Figi
+from Server.all_init import all_init
+from Server.info import yndx_figi
+from figi_info import Figi, Client
 from limit_policy import LimitPolicy
-from tinkoff_async_client import Client
+
 from other_vars import isTestmode, timeisoformat, async_test_settings, PrintTest, save_timecast, \
-  minuteselect
+  minuteselect, timecast, allminuteselect
 
 LOGMODE = True
 MESSMODE = True
@@ -27,6 +29,14 @@ DEFTRUEKWARGS = {'log_available': True and LOGMODE, 'message_available': True an
 DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
 
+def interval_comparison(interval):
+  if interval == CandleInterval.CANDLE_INTERVAL_5_MIN:
+    return 5
+  elif interval == CandleInterval.CANDLE_INTERVAL_1_MIN:
+    return 1
+  raise ValueError(f"Wrong Candle Interval")
+
+
 class Candles(Client):
   candle_lp = LimitPolicy('candles')
 
@@ -35,6 +45,40 @@ class Candles(Client):
     super().__init__()
 
   # @async_test_settings(test_mode=True and TESTMODE)
+  async def candles_to_csv(self, start_time, csv_path,
+                           interval=CandleInterval.CANDLE_INTERVAL_1_MIN, **kwargs):
+    candles_mass = []
+    self.pumping_quotes_p = PrintTest(**DEFTRUEKWARGS)
+    int_interval = interval_comparison(interval)
+    time_kwargs = {'minutes': int_interval}
+    last_candle_time: datetime.datetime = None
+    print(time_kwargs)
+    while True:
+      cand_gen = self._candles(start_time, now() + 3 * datetime.timedelta(minutes=1),
+                               interval=interval)
+      empty = True
+      async for candle in cand_gen:
+        list_candle = await self.candle_to_list(candle)
+        last_candle_time = list_candle[5]
+
+        self.pumping_quotes_p @ f'{list_candle=}' @ e
+        candles_mass.append(list_candle)
+        empty = False
+
+      now_dt: datetime.datetime = now()
+      ds_now_dt = allminuteselect(now_dt, int_interval)
+      last_candle_time.tzinfo
+      print(ds_now_dt.tzinfo, last_candle_time.tzinfo)
+      if ds_now_dt == last_candle_time:
+
+        rp_now_dt = minuteselect(now_dt)
+
+        sleep_time: float = min(60.5, max(0.0, (
+                rp_now_dt + datetime.timedelta(minutes=1) - now_dt).total_seconds())) + 2
+
+    df = pd.DataFrame(candles_mass, columns=StockDataBase.columns)
+    df.to_csv(csv_path)
+
   async def _candles(self,
                      from_: datetime.datetime,
                      to: datetime.datetime,
@@ -48,7 +92,10 @@ class Candles(Client):
     # #\\\\\\\\\ppppppppplllllllllooooooo
     for local_from_, local_to in get_intervals(interval, from_, to):
       async with self.candle_lp:
-        print(self.candle_lp.iter)
+        print(f'{self.candle_lp.iter=} {id(self.candle_lp.iter)=}')
+        if MESSMODE:
+          print(f"{id(Candles)=}")
+          print(f"{hasattr(Client, 'client')=}")
         candles_response = await self.client.market_data.get_candles(
           figi=self.figi_info.figi,
           interval=interval,
@@ -110,7 +157,6 @@ class Candles(Client):
         self.pumping_quotes_p @ f'{sleep_time=}' @ e
 
         await asyncio.sleep(sleep_time)
-
 
   @async_test_settings(message_available=True and MESSMODE, test_mode=True and TESTMODE)
   async def pumping_quotes(self, **kwargs):
@@ -185,3 +231,13 @@ class Candles(Client):
       candle.volume,
       candle.time
     ]
+
+
+async def candles_test():
+  await all_init()
+  await Candles(Figi(figi=yndx_figi)).candles_to_csv(timecast("2022-05-26 01:01:01"), 'last_csv.csv',
+                                                     interval=CandleInterval.CANDLE_INTERVAL_5_MIN)
+
+
+if __name__ == '__main__':
+  asyncio.run(candles_test())

@@ -2,6 +2,7 @@ import datetime
 import hashlib
 import json
 import logging
+from types import EllipsisType
 from typing import Any, Union
 
 import numpy as np
@@ -18,7 +19,8 @@ def timecast(time_string: str, *, tzinfo=True) -> datetime.datetime:
 
 
 if __name__ == '__main__':
-  ...
+  t = timecast("2024-05-20 00:00:00")
+  print(t.weekday())
 
 
 def timeisoformat(this_time: datetime.datetime | str) -> str:
@@ -43,6 +45,40 @@ def dayselect(this_time: datetime.datetime | Timestamp) -> datetime.datetime:
 def minuteselect(this_time: datetime.datetime | Timestamp) -> datetime.datetime:
   this_time: datetime.datetime = save_timecast(this_time)
   return this_time.replace(second=0, microsecond=0)
+
+
+def allminuteselect(this_time: datetime.datetime | Timestamp, interval: int) -> datetime.datetime:
+  this_time: datetime.datetime = save_timecast(this_time)
+  minute = (this_time.minute // interval) * interval
+
+  return datetime.datetime(year=this_time.year,
+                           month=this_time.month,
+                           day=this_time.day,
+                           hour=this_time.hour,
+                           minute=minute,
+                           second=0,
+                           microsecond=0)
+
+
+from tinkoff.invest.utils import now
+
+if __name__ == '__main__':
+  r = allminuteselect(now(), 5)
+  # r.tzinfo = datetime.timezone.utc
+  r.astimezone(tzinfo=datetime.timezone.utc)
+  print(r.tzinfo)
+
+
+# def allselect(this_time: datetime.datetime | Timestamp, interval: int) -> datetime.datetime:
+#   this_time: datetime.datetime = save_timecast(this_time)
+#   minute = this_time.minute // interval
+#
+#   return datetime.datetime(year=this_time.year,
+#                            month=this_time.month,
+#                            day=this_time.day,
+#                            minute=minute,
+#                            second=0,
+#                            microsecond=0)
 
 
 class PrintTest:
@@ -241,8 +277,8 @@ def isTestmode(sl: dict) -> bool:
   return sl.get('tm', False)
 
 
-def to_hash(item: Union[str, ...]) -> Union[str, ...]:
-  if type(item) is ...:
+def to_hash(item: Union[str, bytes, EllipsisType]) -> Union[str, EllipsisType]:
+  if item is ...:
     return ...
   if type(item) is str:
     return hashlib.sha256(item.encode('utf-8')).hexdigest()
@@ -255,7 +291,14 @@ def selected_one(mass: list[list]) -> list:
     return rez[0]
   return rez
 
-class AsyncChain:
-  ...
-if __name__ == '__main__':
-  ...
+
+class MarkTime:
+  def __init__(self, message: str = 'Time -'):
+    self.message = message
+
+  def __enter__(self):
+    self.st = datetime.datetime.now()
+
+  def __exit__(self, exc_type, exc_val, exc_tb):
+    self.et = datetime.datetime.now()
+    print(self.message, (self.et - self.st).total_seconds())

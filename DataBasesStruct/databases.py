@@ -15,7 +15,7 @@ from math import ceil, isclose, floor
 import pymysql
 
 from other_vars import async_test_settings, PrintTest, isTestmode, minuteselect, test_settings, rightkwargs, \
-  DataBaseInfo, timeisoformat, save_timecast
+  DataBaseInfo, timeisoformat, save_timecast, selected_one
 
 LOGMODE = True
 MESSMODE = True
@@ -158,6 +158,10 @@ class DataBases(DataBaseRandomFill):
     self.create_table()
     super().__init__(database_info.types)
 
+  def load_unique(self, columns: list[str], params=''):
+    self.stocks_cursor.execute(f'''select distinct {', '.join(columns)} from {self.table_name} {params}''')
+    return self.stocks_cursor.fetchall()
+
   @staticmethod
   def check_unique(view_df: pd.DataFrame) -> int:
     ...
@@ -170,7 +174,7 @@ class DataBases(DataBaseRandomFill):
   def create_table(self):
     ...
 
-  def load(self, *, params='', select='*') -> tuple[tuple, ...]:
+  def load(self, *, params='', select: str = '*') -> tuple[tuple, ...]:
     main_params = ''
     self.stocks_cursor.execute(
       f'select {select} from {self.table_name} {main_params} ' + params)
@@ -194,7 +198,7 @@ class DataBases(DataBaseRandomFill):
         'True', 'true')[1:-1]
 
       ex_command = f'insert {self.table_name}({", ".join(self.columns)}) values ' + str_values
-      self.dump_p @ ex_command @ e
+      # self.dump_p @ ex_command @ e
       self.stocks_cursor.execute(ex_command)
 
     self.stocks_connection.commit()
@@ -240,6 +244,12 @@ class DataBases(DataBaseRandomFill):
   def delete(self, params):
     self.stocks_cursor.execute(f'delete from {self.table_name} where {params}')
     self.stocks_connection.commit()
+
+  def get_tables(self):
+    self.stocks_cursor.execute(f'show tables')
+    return selected_one(self.stocks_cursor.fetchall())
+
+
 
   def delete_and_dump(self, values: list[list]):
     input(f"CONFIRM DELETE {self.table_name}")

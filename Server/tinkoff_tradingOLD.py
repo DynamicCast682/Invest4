@@ -5,10 +5,9 @@ from abc import abstractmethod
 
 from tinkoff.invest import OrderDirection, Quotation, OrderType, PostOrderResponse
 from tinkoff.invest.async_services import AsyncServices
+from tinkoff.invest.grpc.orders_pb2 import ORDER_DIRECTION_BUY
 
-from DataBasesStruct.order_database import OrderDataBase
-from figi_info import Figi
-from tinkoff_async_client import Client
+from figi_info import Figi, Client
 from other_vars import PrintTest, async_test_settings, isTestmode
 
 LOGMODE = True
@@ -25,11 +24,7 @@ DEFFALSEKWARGS = {'log_available': False, 'message_available': False}
 
 
 class Orders(Client):
-  odb = OrderDataBase()
-  direction_dict = {
-    'buy': OrderDirection(1),
-    'sell': OrderDirection(2)
-  }
+  # odb = OrderDataBase()
 
   @classmethod
   async def get_orders(cls) -> list:
@@ -56,15 +51,8 @@ class Orders(Client):
     await cls.market_order(open_length, )
 
   @classmethod
-  async def long(cls,
-                 quantity: int,
-                 price: Quotation,
-                 bias: Quotation,
-                 ):
-    cls.market_order(quantity, 'buy')
-
-  @classmethod
   async def market_order(cls,
+                         figi_info,
                          quantity: int,
                          direction: str
                          ):
@@ -72,7 +60,7 @@ class Orders(Client):
     response: PostOrderResponse = await cls.client.orders.post_order(
       instrument_id=figi_info.instrument_id,
       quantity=quantity,
-      direction=cls.direction_dict[direction],
+      direction=direction,
       account_id=Client.account_id,
       order_type=OrderType(2),
       order_id=order_id,
@@ -91,7 +79,7 @@ class Orders(Client):
       instrument_id=figi_info.instrument_id,
       quantity=quantity,
       price=price,
-      direction=cls.direction_dict[direction],
+      direction=ORDER_DIRECTION_BUY,
       account_id=Client.account_id,
       order_type=OrderType(1),
       order_id=order_id,
@@ -104,45 +92,19 @@ class Orders(Client):
 async def trading_test():
   await Client.client_init()
   # await LimitOrder.limit_order(1, 'buy', Quotation(1500, 0), Quotation(1, 0))
+  # await Client.check_sandbox_account()
   mp = await Client.money_and_positions()
+  print(id(Client))
   print(mp)
   figi_info = Figi(figi='bbg006l8g4h1')
-  print()
-  for order in (await get_orders()).orders:
-    print(order)
+  # print()
+  # for order in (await get_orders()).orders:
+  #   print(order)
 
 
 if __name__ == "__main__":
   if TESTMODE:
     asyncio.run(trading_test())
-
-
-class Direct:
-  ...
-
-
-class FirstPredictionAlgOrders(Direct):
-  @classmethod
-  def direct(cls, order_dict: "OrderDict"):
-    data = OrderDict(order_dict['data'])
-    match data['type']:
-      case 'long':
-        ...
-      case _:
-        ...
-
-class TwicePredictionAlg:
-  @classmethod
-  def direct(cls, order_dict: "OrderDict"):
-    data = OrderDict(order_dict['data'])
-    match data['type']:
-      case 'long':
-        ...
-      case 'short':
-        ...
-      case _:
-        ...
-
 
 class FigiTrading:
 

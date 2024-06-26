@@ -10,6 +10,7 @@ from Machine.Algs.first_prediction_alg import PredictionAlgInstruments
 from Machine.Algs.first_prediction_alg_databases import FirstPredictionAlgDB
 from DataBasesStruct.stocks_database import StockDataBase
 from Machine.RemoteComputer.calc import InvestCalculation, UploadDb
+from Machine.RemoteComputer.info_data import stocks_db_info_list
 from Machine.RemoteComputer.rc_databases import DEFDBMACHINEARGS
 from Machine.RemoteComputer.grpc_channels import UploadCandles, FigiDistribution, GRPCMain
 from connection_utils import Connection, Channel
@@ -46,10 +47,11 @@ class FullCheck:
     self.figi_frame = pd.DataFrame(self.figi_db.load(params='order by time asc limit 20'), columns=self.figi_db.columns)
 
   async def wait_full_check_end(self, cnt: int = 10):
+    return
     # PredictionAlgInstruments(self.fpa_db, self.figi_frame).main_motion2()
-    tda = TwiceDangerAlg(self.figi, self.figi_frame)
-    if tda.ready_to_compute():
-      tda.twice_danger_alg()
+    # tda = TwiceDangerAlg(self.figi, self.figi_frame)
+    # if tda.ready_to_compute():
+    #   tda.twice_danger_alg()
 
 
 class Main:
@@ -59,9 +61,10 @@ class Main:
                       figi: str,
                       stocks_db_info: DataBaseInfo,
                       **kwargs):
+    if MESSMODE: print(f'{figi=}')
     stocks_figi_db = StockDataBase(figi, database_info=stocks_db_info)
     cls.main_figi_p << "FullCheck(stocks_figi_db, figi).wait_full_check_end()" << logend
-    await FullCheck(stocks_figi_db, figi).wait_full_check_end()
+    # await FullCheck(stocks_figi_db, figi).wait_full_check_end()
     cls.main_figi_p << "FullCheck(stocks_figi_db, figi).wait_full_check_end()" << True << logend
     # asyncio.create_task(InvestCalculation(stocks_figi_db, figi, ip, port).first_prediction_alg)
     # ic = InvestCalculation(stocks_figi_db, figi, ip, port)
@@ -86,8 +89,7 @@ class Main:
     p @ f'class figi_distribution register' @ e
     figi_mass = await figi_distribution.start()
     p @ f'{figi_mass=}' @ e
-    stocks_db_info = DataBaseInfo(*['127.0.0.1', 3306, 'root', 'mysql_pass', 'stocks_candles'], StockDataBase.columns,
-                                  StockDataBase.types)
+    stocks_db_info = DataBaseInfo(*stocks_db_info_list, StockDataBase.columns, StockDataBase.types)
     for figi in figi_mass:
       asyncio.create_task(cls.main_figi(
         figi,
